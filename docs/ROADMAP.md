@@ -58,7 +58,7 @@ The Xbox 360 is not a modern PC: memory, CPU, available TLS stacks, hardware dec
 | Sources page | Native multi-profile add/edit/delete UI and profile serialization added; device file I/O unverified |
 | Live TV | M3U download, channel list, search and XMLTV now/next connected |
 | Favorites | Persistent per-profile favorites and screen connected |
-| Settings | Persistent theme presets, custom accent, rounding, scale and compact spacing |
+| Settings | Persistent theme presets, custom accent/background/sidebar/panel colors, rounding, scale and compact spacing |
 | Guide | Native full schedule grid still pending |
 | Playlist download and basic channel browser | HTTP/HTTPS fetch, M3U parse, search and group filter implemented; device test pending |
 | XMLTV now/next | Native fetch and now/next display implemented; device test pending |
