@@ -917,6 +917,14 @@ int main() {
             draw_home(static_cast<float>(width), static_cast<float>(height), active, home_page);
         } else if (active == iptv360::MenuAction::Servers) {
             draw_sources(static_cast<float>(width), static_cast<float>(height));
+        } else if (active == iptv360::MenuAction::LiveTv) {
+            draw_live_tv(static_cast<float>(width), static_cast<float>(height));
+        } else if (active == iptv360::MenuAction::Guide) {
+            draw_guide(static_cast<float>(width), static_cast<float>(height));
+        } else if (active == iptv360::MenuAction::Favorites) {
+            draw_favorites(static_cast<float>(width), static_cast<float>(height), active, home_page);
+        } else if (active == iptv360::MenuAction::Settings) {
+            draw_settings(static_cast<float>(width), static_cast<float>(height));
         } else {
             draw_placeholder(static_cast<float>(width), static_cast<float>(height), active);
         }
