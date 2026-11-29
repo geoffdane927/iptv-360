@@ -7,6 +7,7 @@
 #include "iptv360/m3u.hpp"
 #include "iptv360/server_profiles.hpp"
 #include "iptv360/theme.hpp"
+#include "iptv360/video_quality.hpp"
 #include "iptv360/xmltv.hpp"
 #include "xsdk/gpu.h"
 #include "xsdk/kernel.h"
@@ -53,6 +54,29 @@ float g_custom_sidebar[3] = {12.0f / 255.0f, 19.0f / 255.0f, 34.0f / 255.0f};
 float g_custom_panel[3] = {20.0f / 255.0f, 29.0f / 255.0f, 48.0f / 255.0f};
 std::string g_theme_status = "Theme settings are stored on this console.";
 const char* kThemeFile = "game:\\iptv360-theme.cfg";
+
+iptv360::VideoQualitySettings g_video_quality;
+std::string g_video_quality_status = "Automatic quality will adapt when playback metrics are available.";
+const char* kVideoQualityFile = "game:\\iptv360-video.cfg";
+
+void load_video_quality() {
+    std::ifstream file(kVideoQualityFile, std::ios::binary);
+    if (file) {
+        const std::string data((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+        g_video_quality = iptv360::parse_video_quality(data);
+    }
+}
+
+bool save_video_quality() {
+    const std::string data = iptv360::serialize_video_quality(g_video_quality);
+    std::ofstream file(kVideoQualityFile, std::ios::binary | std::ios::trunc);
+    if (!file) { g_video_quality_status = "Could not save video quality settings."; return false; }
+    file.write(data.data(), static_cast<std::streamsize>(data.size()));
+    file.flush();
+    if (!file.good()) { g_video_quality_status = "Video quality save failed."; return false; }
+    g_video_quality_status = "Video quality settings saved on this console.";
+    return true;
+}
 
 std::vector<iptv360::ServerProfile> g_profiles;
 char g_profile_name[128] = {};
@@ -933,6 +957,44 @@ void draw_settings(float width, float height) {
     ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 354.0f));
     ImGui::Checkbox("Compact spacing", &g_theme.compact_sidebar);
 
+    // Stream quality controls. Automatic mode is persisted now; the adaptive
+    // controller consumes measured throughput/decode/buffer metrics once a
+    // real media backend is connected.
+    ImGui::SetCursorPos(ImVec2(left + 470.0f, top + 238.0f));
+    ImGui::TextColored(ImVec4(0.58f, 0.66f, 0.82f, 1.0f), "VIDEO QUALITY");
+    ImGui::SetCursorPos(ImVec2(left + 470.0f, top + 270.0f));
+    const char* quality_modes[] = {"Automatic", "Manual"};
+    int quality_mode = static_cast<int>(g_video_quality.mode);
+    ImGui::SetNextItemWidth(220.0f);
+    if (ImGui::Combo("Mode", &quality_mode, quality_modes, IM_ARRAYSIZE(quality_modes)))
+        g_video_quality.mode = static_cast<iptv360::VideoQualityMode>(quality_mode);
+
+    ImGui::SetCursorPos(ImVec2(left + 470.0f, top + 315.0f));
+    const char* resolutions[] = {"240p", "360p", "480p", "576p", "720p", "1080p"};
+    const iptv360::VideoResolution resolution_values[] = {
+        iptv360::VideoResolution::R240, iptv360::VideoResolution::R360,
+        iptv360::VideoResolution::R480, iptv360::VideoResolution::R576,
+        iptv360::VideoResolution::R720, iptv360::VideoResolution::R1080
+    };
+    int resolution_index = 4;
+    for (int i = 0; i < IM_ARRAYSIZE(resolution_values); ++i)
+        if (resolution_values[i] == g_video_quality.manual_resolution) resolution_index = i;
+    ImGui::BeginDisabled(g_video_quality.mode == iptv360::VideoQualityMode::Automatic);
+    ImGui::SetNextItemWidth(220.0f);
+    if (ImGui::Combo("Maximum resolution", &resolution_index, resolutions, IM_ARRAYSIZE(resolutions)))
+        g_video_quality.manual_resolution = resolution_values[resolution_index];
+    ImGui::EndDisabled();
+    ImGui::SetCursorPos(ImVec2(left + 470.0f, top + 360.0f));
+    ImGui::PushTextWrapPos(width - 55.0f);
+    ImGui::TextWrapped(g_video_quality.mode == iptv360::VideoQualityMode::Automatic
+        ? "Automatic: planned to lower quality when bandwidth, buffering or decoding struggles, and raise it after sustained headroom."
+        : "Manual: request a fixed maximum stream resolution.");
+    ImGui::PopTextWrapPos();
+    ImGui::SetCursorPos(ImVec2(left + 470.0f, top + 405.0f));
+    if (ImGui::Button("Save video quality", ImVec2(190, 42))) save_video_quality();
+    ImGui::SetCursorPos(ImVec2(left + 470.0f, top + 452.0f));
+    ImGui::TextColored(ImVec4(0.38f, 0.85f, 0.70f, 1.0f), "%s", g_video_quality_status.c_str());
+
     ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 405.0f));
     if (ImGui::Button("Save appearance", ImVec2(180, 42))) save_theme();
     ImGui::SameLine();
@@ -1012,6 +1074,7 @@ int main() {
     // no TTF, font folder, or companion asset needs to be copied to the console.
     xsdk_log_write("IPTV-360: using embedded ImGui default font");
     load_theme();
+    load_video_quality();
     io.FontGlobalScale = g_theme.interface_scale;
     apply_style();
 
