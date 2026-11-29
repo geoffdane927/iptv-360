@@ -791,6 +791,9 @@ void draw_settings(float width, float height) {
     if (ImGui::ColorEdit3("Accent", g_custom_accent,
                           ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_PickerHueWheel)) {
         g_theme.preset = iptv360::ThemePreset::Custom;
+        g_theme.accent_r = static_cast<std::uint8_t>(g_custom_accent[0] * 255.0f);
+        g_theme.accent_g = static_cast<std::uint8_t>(g_custom_accent[1] * 255.0f);
+        g_theme.accent_b = static_cast<std::uint8_t>(g_custom_accent[2] * 255.0f);
         apply_palette();
         g.purple = rgb(static_cast<unsigned>(g_custom_accent[0] * 255.0f),
                        static_cast<unsigned>(g_custom_accent[1] * 255.0f),
