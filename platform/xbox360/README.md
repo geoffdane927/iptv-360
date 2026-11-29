@@ -32,3 +32,10 @@ Playlist parsing is not video playback. Before choosing a decoder, test a small 
 - Provider redirects and user-agent requirements
 
 Record container, video profile/level, audio codec, resolution, and observed behavior. Modern codecs and TLS configurations may be unsupported; the UI must explain unsupported streams instead of hanging.
+
+
+## Native renderer target
+
+The first native dashboard shell is implemented in `main.cpp`, using the XenosWorks xsdk GPU/presentation APIs and the ImGui-XSDK renderer. It draws at 720p with gamepad navigation, a Roboto TrueType font, rounded panels, gradients and TV-sized controls. Build and copy instructions are in [BUILD.md](BUILD.md).
+
+This target is built separately from the portable desktop core. Use the XenosWorks xsdk toolchain file; do not try to compile this source with the old official XDK project templates. The shell does not yet load playlists, show programme data or play media.
