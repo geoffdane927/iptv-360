@@ -47,6 +47,9 @@ struct Palette {
 Palette g;
 iptv360::ThemeSettings g_theme;
 float g_custom_accent[3] = {151.0f / 255.0f, 126.0f / 255.0f, 1.0f};
+float g_custom_background[3] = {9.0f / 255.0f, 14.0f / 255.0f, 26.0f / 255.0f};
+float g_custom_sidebar[3] = {12.0f / 255.0f, 19.0f / 255.0f, 34.0f / 255.0f};
+float g_custom_panel[3] = {20.0f / 255.0f, 29.0f / 255.0f, 48.0f / 255.0f};
 std::string g_theme_status = "Theme settings are stored on this console.";
 const char* kThemeFile = "game:\\iptv360-theme.cfg";
 
@@ -91,8 +94,10 @@ void apply_palette() {
         r = 255; green = 125; b = 91;
         break;
     case iptv360::ThemePreset::Custom:
-        g.background = rgb(9, 14, 26); g.sidebar = rgb(12, 19, 34);
-        g.panel = rgb(20, 29, 48); g.line = rgb(54, 67, 91, 150);
+        g.background = rgb(g_theme.background_r, g_theme.background_g, g_theme.background_b);
+        g.sidebar = rgb(g_theme.sidebar_r, g_theme.sidebar_g, g_theme.sidebar_b);
+        g.panel = rgb(g_theme.panel_r, g_theme.panel_g, g_theme.panel_b);
+        g.line = rgb(90, 105, 130, 170);
         break;
     }
     if (g_theme.preset != iptv360::ThemePreset::Light) {
@@ -115,6 +120,15 @@ void load_theme() {
     g_custom_accent[0] = g_theme.accent_r / 255.0f;
     g_custom_accent[1] = g_theme.accent_g / 255.0f;
     g_custom_accent[2] = g_theme.accent_b / 255.0f;
+    g_custom_background[0] = g_theme.background_r / 255.0f;
+    g_custom_background[1] = g_theme.background_g / 255.0f;
+    g_custom_background[2] = g_theme.background_b / 255.0f;
+    g_custom_sidebar[0] = g_theme.sidebar_r / 255.0f;
+    g_custom_sidebar[1] = g_theme.sidebar_g / 255.0f;
+    g_custom_sidebar[2] = g_theme.sidebar_b / 255.0f;
+    g_custom_panel[0] = g_theme.panel_r / 255.0f;
+    g_custom_panel[1] = g_theme.panel_g / 255.0f;
+    g_custom_panel[2] = g_theme.panel_b / 255.0f;
     apply_palette();
 }
 
@@ -122,6 +136,15 @@ bool save_theme() {
     g_theme.accent_r = static_cast<std::uint8_t>(g_custom_accent[0] * 255.0f + 0.5f);
     g_theme.accent_g = static_cast<std::uint8_t>(g_custom_accent[1] * 255.0f + 0.5f);
     g_theme.accent_b = static_cast<std::uint8_t>(g_custom_accent[2] * 255.0f + 0.5f);
+    g_theme.background_r = static_cast<std::uint8_t>(g_custom_background[0] * 255.0f + 0.5f);
+    g_theme.background_g = static_cast<std::uint8_t>(g_custom_background[1] * 255.0f + 0.5f);
+    g_theme.background_b = static_cast<std::uint8_t>(g_custom_background[2] * 255.0f + 0.5f);
+    g_theme.sidebar_r = static_cast<std::uint8_t>(g_custom_sidebar[0] * 255.0f + 0.5f);
+    g_theme.sidebar_g = static_cast<std::uint8_t>(g_custom_sidebar[1] * 255.0f + 0.5f);
+    g_theme.sidebar_b = static_cast<std::uint8_t>(g_custom_sidebar[2] * 255.0f + 0.5f);
+    g_theme.panel_r = static_cast<std::uint8_t>(g_custom_panel[0] * 255.0f + 0.5f);
+    g_theme.panel_g = static_cast<std::uint8_t>(g_custom_panel[1] * 255.0f + 0.5f);
+    g_theme.panel_b = static_cast<std::uint8_t>(g_custom_panel[2] * 255.0f + 0.5f);
     std::ofstream file(kThemeFile, std::ios::binary | std::ios::trunc);
     if (!file) {
         g_theme_status = "Could not save game:\\iptv360-theme.cfg";
@@ -774,18 +797,43 @@ void draw_settings(float width, float height) {
                        static_cast<unsigned>(g_custom_accent[2] * 255.0f));
     }
 
-    ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 208.0f));
+    ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 180.0f));
+    if (ImGui::ColorEdit3("Background", g_custom_background, ImGuiColorEditFlags_NoInputs)) {
+        g_theme.preset = iptv360::ThemePreset::Custom;
+        g_theme.background_r = static_cast<std::uint8_t>(g_custom_background[0] * 255.0f);
+        g_theme.background_g = static_cast<std::uint8_t>(g_custom_background[1] * 255.0f);
+        g_theme.background_b = static_cast<std::uint8_t>(g_custom_background[2] * 255.0f);
+        apply_palette();
+    }
+    ImGui::SameLine(270.0f);
+    if (ImGui::ColorEdit3("Sidebar", g_custom_sidebar, ImGuiColorEditFlags_NoInputs)) {
+        g_theme.preset = iptv360::ThemePreset::Custom;
+        g_theme.sidebar_r = static_cast<std::uint8_t>(g_custom_sidebar[0] * 255.0f);
+        g_theme.sidebar_g = static_cast<std::uint8_t>(g_custom_sidebar[1] * 255.0f);
+        g_theme.sidebar_b = static_cast<std::uint8_t>(g_custom_sidebar[2] * 255.0f);
+        apply_palette();
+    }
+    ImGui::SameLine(500.0f);
+    if (ImGui::ColorEdit3("Panels", g_custom_panel, ImGuiColorEditFlags_NoInputs)) {
+        g_theme.preset = iptv360::ThemePreset::Custom;
+        g_theme.panel_r = static_cast<std::uint8_t>(g_custom_panel[0] * 255.0f);
+        g_theme.panel_g = static_cast<std::uint8_t>(g_custom_panel[1] * 255.0f);
+        g_theme.panel_b = static_cast<std::uint8_t>(g_custom_panel[2] * 255.0f);
+        apply_palette();
+    }
+
+    ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 238.0f));
     ImGui::TextColored(ImVec4(0.58f, 0.66f, 0.82f, 1.0f), "INTERFACE STYLE");
-    ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 237.0f));
+    ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 266.0f));
     ImGui::SetNextItemWidth(330.0f);
     ImGui::SliderFloat("Corner rounding", &g_theme.corner_rounding, 0.0f, 30.0f, "%.0f px");
-    ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 285.0f));
+    ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 310.0f));
     ImGui::SetNextItemWidth(330.0f);
     ImGui::SliderFloat("Interface scale", &g_theme.interface_scale, 0.75f, 1.25f, "%.2fx");
-    ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 335.0f));
+    ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 354.0f));
     ImGui::Checkbox("Compact spacing", &g_theme.compact_sidebar);
 
-    ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 395.0f));
+    ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 405.0f));
     if (ImGui::Button("Save appearance", ImVec2(180, 42))) save_theme();
     ImGui::SameLine();
     if (ImGui::Button("Reset appearance", ImVec2(170, 42))) {
@@ -793,6 +841,9 @@ void draw_settings(float width, float height) {
         g_custom_accent[0] = 151.0f / 255.0f;
         g_custom_accent[1] = 126.0f / 255.0f;
         g_custom_accent[2] = 1.0f;
+        g_custom_background[0] = 9.0f / 255.0f; g_custom_background[1] = 14.0f / 255.0f; g_custom_background[2] = 26.0f / 255.0f;
+        g_custom_sidebar[0] = 12.0f / 255.0f; g_custom_sidebar[1] = 19.0f / 255.0f; g_custom_sidebar[2] = 34.0f / 255.0f;
+        g_custom_panel[0] = 20.0f / 255.0f; g_custom_panel[1] = 29.0f / 255.0f; g_custom_panel[2] = 48.0f / 255.0f;
         apply_palette();
         g_theme_status = "Defaults restored. Press Save appearance to keep them.";
     }
