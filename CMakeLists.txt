@@ -1,0 +1,23 @@
+cmake_minimum_required(VERSION 3.16)
+project(iptv360 VERSION 0.1.0 LANGUAGES CXX)
+
+option(IPTV360_BUILD_TESTS "Build portable core tests" ON)
+
+add_library(iptv360_core
+    src/m3u.cpp
+)
+target_include_directories(iptv360_core PUBLIC include)
+target_compile_features(iptv360_core PUBLIC cxx_std_17)
+
+if(MSVC)
+    target_compile_options(iptv360_core PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(iptv360_core PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+if(IPTV360_BUILD_TESTS)
+    enable_testing()
+    add_executable(iptv360_tests tests/test_m3u.cpp)
+    target_link_libraries(iptv360_tests PRIVATE iptv360_core)
+    add_test(NAME iptv360_tests COMMAND iptv360_tests)
+endif()
