@@ -12,14 +12,14 @@
 - [x] Portable main-menu destinations and wraparound navigation model
 - [ ] Xbox controller input adapter (D-pad, A/B/X/Y, LB/RB, triggers, Start/Back)
 - [ ] 720p-first dashboard renderer and focus visuals
-- [ ] Server manager and playlist refresh screens
-- [ ] Channel browser, categories, search, favorites
-- [ ] EPG now/next panel and schedule grid
+- [x] Native multi-profile editor and playlist refresh action
+- [x] Native channel list, name search and persistent profile-scoped favorites; category filtering pending
+- [x] Native XMLTV now/next details; full schedule grid pending
 - [ ] Storage adapter for HDD/USB configuration
 
 ## Networking and playback
-- [ ] HTTP playlist download with timeout, size limits, redirect handling
-- [ ] TLS capability investigation on the selected Xbox runtime
+- [x] Native HTTP/HTTPS playlist and XMLTV download via XenosWorks curl/Mbed TLS (timeouts, redirects, body limits; device test pending)
+- [x] TLS 1.2 dependency path integrated via XenosWorks Mbed TLS; console certificate/runtime verification pending
 - [x] Portable playback lifecycle, URL validation, media-kind detection, state/error reporting, and backend interface
 - [ ] Stream capability probing and useful error messages
 - [ ] HLS and MPEG-TS feasibility spike on real 360 and Xenia Canary
@@ -56,5 +56,10 @@ The Xbox 360 is not a modern PC: memory, CPU, available TLS stacks, hardware dec
 | Rounded panels, gradient hero, navigation sidebar and status bar | Implemented |
 | Xbox controller navigation and Back/B behavior | Implemented through ImGui-XSDK backend |
 | Sources page | Native multi-profile add/edit/delete UI and profile serialization added; device file I/O unverified |
-| Live TV, Guide, Favorites and Settings content | Navigation shells only |
-| Playlist download, channel browser, XMLTV EPG and native playback | Not yet integrated |
+| Live TV | M3U download, channel list, search and XMLTV now/next connected |
+| Favorites | Persistent per-profile favorites and screen connected |
+| Settings | Persistent theme presets, custom accent, rounding, scale and compact spacing |
+| Guide | Native full schedule grid still pending |
+| Playlist download and basic channel browser | Source implemented; device networking test pending |
+| XMLTV now/next | Source implemented; device networking test pending |
+| Native stream playback | Not yet integrated |
