@@ -34,6 +34,7 @@ public:
     void handle(MenuInput input);
     std::size_t selected_index() const { return selected_; }
     const MenuItem& selected_item() const { return items_[selected_]; }
+    MenuAction activate() const { return selected_item().action; }
     const std::vector<MenuItem>& items() const { return items_; }
 
 private:
