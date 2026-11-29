@@ -1,9 +1,12 @@
 #include "imgui.h"
 #include "imgui_impl_xsdk.h"
 
+#include "http_client.hpp"
 #include "iptv360/main_menu.hpp"
+#include "iptv360/m3u.hpp"
 #include "iptv360/server_profiles.hpp"
 #include "iptv360/theme.hpp"
+#include "iptv360/xmltv.hpp"
 #include "xsdk/gpu.h"
 #include "xsdk/kernel.h"
 #include "xsdk/log.h"
@@ -11,6 +14,7 @@
 #include "xsdk/splash.h"
 
 #include <cstdint>
+#include <ctime>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -131,6 +135,68 @@ bool save_theme() {
     }
     g_theme_status = "Theme saved on this console.";
     return true;
+}
+
+std::string g_active_profile_id;
+std::vector<iptv360::Channel> g_channels;
+iptv360::EpgDocument g_epg;
+int g_selected_channel = -1;
+char g_channel_search[128] = {};
+std::string g_channel_status = "Choose a source, then refresh its playlist.";
+const char* kActiveProfileFile = "game:\\iptv360-active.txt";
+
+void load_active_profile() {
+    std::ifstream file(kActiveProfileFile, std::ios::binary);
+    if (file) std::getline(file, g_active_profile_id);
+    if (g_active_profile_id.empty() && !g_profiles.empty())
+        g_active_profile_id = g_profiles.front().id;
+}
+
+void save_active_profile() {
+    std::ofstream file(kActiveProfileFile, std::ios::binary | std::ios::trunc);
+    if (file) file << g_active_profile_id;
+}
+
+int active_profile_index() {
+    for (std::size_t i = 0; i < g_profiles.size(); ++i)
+        if (g_profiles[i].id == g_active_profile_id) return static_cast<int>(i);
+    return g_profiles.empty() ? -1 : 0;
+}
+
+void refresh_active_playlist() {
+    const int index = active_profile_index();
+    if (index < 0) {
+        g_channel_status = "Add a playlist in Sources before refreshing.";
+        return;
+    }
+    g_active_profile_id = g_profiles[static_cast<std::size_t>(index)].id;
+    const auto profile = g_profiles[static_cast<std::size_t>(index)];
+    g_channel_status = "Downloading playlist...";
+    const auto response = iptv360::xbox360::http_get(profile.playlist_url, 12u * 1024u * 1024u, 45);
+    if (!response.ok) {
+        g_channel_status = "Playlist download failed: " + response.error;
+        return;
+    }
+    auto parsed = iptv360::parse_m3u(response.body);
+    if (parsed.channels.empty()) {
+        g_channel_status = parsed.warnings.empty() ? "No channels found in this playlist." : parsed.warnings.front();
+        return;
+    }
+    g_channels = std::move(parsed.channels);
+    g_selected_channel = g_channels.empty() ? -1 : 0;
+    save_active_profile();
+    g_channel_status = "Loaded " + std::to_string(g_channels.size()) + " channels from " + profile.name + ".";
+
+    g_epg = {};
+    if (!profile.epg_url.empty()) {
+        const auto epg_response = iptv360::xbox360::http_get(profile.epg_url, 8u * 1024u * 1024u, 45);
+        if (epg_response.ok) {
+            g_epg = iptv360::parse_xmltv(epg_response.body);
+            g_channel_status += " EPG entries: " + std::to_string(g_epg.programmes.size()) + ".";
+        } else {
+            g_channel_status += " EPG download failed: " + epg_response.error;
+        }
+    }
 }
 
 void load_profiles() {
@@ -354,6 +420,94 @@ void draw_home(float width, float height, iptv360::MenuAction& active, bool& hom
 
     if (height > 650.0f)
         text_at(left, height - 29.0f, "PERSONAL MEDIA  -  DESIGNED FOR THE BIG SCREEN", g.muted, 9.0f);
+}
+
+void draw_live_tv(float width, float height) {
+    const float left = kSidebarWidth + 38.0f;
+    text_at(left, 108, "Live television", g.text, 29.0f);
+    text_at(left, 147, "Refresh a saved playlist to load its channels.", g.muted, 12.0f);
+
+    ImGui::SetCursorPos(ImVec2(left, 180.0f));
+    std::vector<const char*> names;
+    names.reserve(g_profiles.size());
+    for (const auto& profile : g_profiles) names.push_back(profile.name.c_str());
+    int selected_profile = active_profile_index();
+    if (selected_profile >= 0) {
+        ImGui::SetNextItemWidth(310.0f);
+        if (ImGui::Combo("##active_profile", &selected_profile, names.data(),
+                         static_cast<int>(names.size()))) {
+            g_active_profile_id = g_profiles[static_cast<std::size_t>(selected_profile)].id;
+            save_active_profile();
+            g_channels.clear();
+            g_epg = {};
+            g_channel_status = "Source changed. Press Refresh playlist.";
+        }
+    } else {
+        ImGui::TextColored(ImVec4(1.0f, 0.70f, 0.42f, 1.0f), "No sources saved. Open Sources first.");
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Refresh playlist", ImVec2(170, 38))) refresh_active_playlist();
+
+    ImGui::SetCursorPos(ImVec2(left, 231.0f));
+    ImGui::SetNextItemWidth(360.0f);
+    ImGui::InputTextWithHint("##channel_search", "Search channels...", g_channel_search, sizeof(g_channel_search));
+    ImGui::SameLine();
+    ImGui::TextColored(ImVec4(0.58f, 0.66f, 0.82f, 1.0f), "%d channels", static_cast<int>(g_channels.size()));
+
+    const float list_top = 273.0f;
+    const float list_bottom = height - 82.0f;
+    ImDrawList* draw = ImGui::GetWindowDrawList();
+    draw->AddRectFilled(ImVec2(left, list_top), ImVec2(left + 485.0f, list_bottom), g.panel, g_theme.corner_rounding);
+    draw->AddRect(ImVec2(left, list_top), ImVec2(left + 485.0f, list_bottom), g.line, g_theme.corner_rounding);
+    draw->AddRectFilled(ImVec2(left + 505.0f, list_top), ImVec2(width - 35.0f, list_bottom), g.panel, g_theme.corner_rounding);
+    draw->AddRect(ImVec2(left + 505.0f, list_top), ImVec2(width - 35.0f, list_bottom), g.line, g_theme.corner_rounding);
+
+    ImGui::SetCursorPos(ImVec2(left + 14.0f, list_top + 12.0f));
+    ImGui::BeginChild("##channel_list", ImVec2(457.0f, list_bottom - list_top - 22.0f), false);
+    int visible = 0;
+    for (std::size_t i = 0; i < g_channels.size(); ++i) {
+        const auto& channel = g_channels[i];
+        if (g_channel_search[0] && channel.name.find(g_channel_search) == std::string::npos) continue;
+        const std::string label = channel.name + (channel.group_title.empty() ? "" : "  [" + channel.group_title + "]");
+        ImGui::PushID(static_cast<int>(i));
+        if (ImGui::Selectable(label.c_str(), g_selected_channel == static_cast<int>(i),
+                              ImGuiSelectableFlags_AllowDoubleClick, ImVec2(0, 38))) {
+            g_selected_channel = static_cast<int>(i);
+        }
+        ImGui::PopID();
+        ++visible;
+    }
+    if (visible == 0) ImGui::TextWrapped(g_channels.empty() ? "No playlist loaded yet." : "No matching channels.");
+    ImGui::EndChild();
+
+    ImGui::SetCursorPos(ImVec2(left + 530.0f, list_top + 24.0f));
+    if (g_selected_channel >= 0 && static_cast<std::size_t>(g_selected_channel) < g_channels.size()) {
+        const auto& channel = g_channels[static_cast<std::size_t>(g_selected_channel)];
+        ImGui::TextColored(ImVec4(0.58f, 0.66f, 0.82f, 1.0f), "SELECTED CHANNEL");
+        ImGui::SetCursorPos(ImVec2(left + 530.0f, list_top + 55.0f));
+        ImGui::PushTextWrapPos(width - 65.0f);
+        ImGui::Text("%s", channel.name.c_str());
+        ImGui::PopTextWrapPos();
+        ImGui::SetCursorPos(ImVec2(left + 530.0f, list_top + 112.0f));
+        ImGui::TextColored(ImVec4(0.58f, 0.66f, 0.82f, 1.0f), "GROUP");
+        ImGui::SetCursorPos(ImVec2(left + 530.0f, list_top + 137.0f));
+        ImGui::TextWrapped("%s", channel.group_title.empty() ? "Uncategorized" : channel.group_title.c_str());
+        ImGui::SetCursorPos(ImVec2(left + 530.0f, list_top + 190.0f));
+        ImGui::TextColored(ImVec4(0.58f, 0.66f, 0.82f, 1.0f), "NOW / NEXT");
+        const auto now_next = iptv360::find_now_next(g_epg, channel.tvg_id,
+                                                     static_cast<std::int64_t>(std::time(nullptr)));
+        ImGui::SetCursorPos(ImVec2(left + 530.0f, list_top + 220.0f));
+        ImGui::TextWrapped("NOW: %s", now_next.now ? now_next.now->title.c_str() : "No current programme data");
+        ImGui::SetCursorPos(ImVec2(left + 530.0f, list_top + 275.0f));
+        ImGui::TextWrapped("NEXT: %s", now_next.next ? now_next.next->title.c_str() : "No upcoming programme data");
+        ImGui::SetCursorPos(ImVec2(left + 530.0f, list_bottom - 88.0f));
+        ImGui::TextColored(ImVec4(1.0f, 0.76f, 0.43f, 1.0f), "Playback is not connected yet.");
+    } else {
+        ImGui::TextWrapped("Select a channel to see its details and XMLTV programme information.");
+    }
+
+    ImGui::SetCursorPos(ImVec2(left, height - 55.0f));
+    ImGui::TextColored(ImVec4(0.38f, 0.85f, 0.70f, 1.0f), "%s", g_channel_status.c_str());
 }
 
 void draw_placeholder(float width, float height, iptv360::MenuAction action) {
