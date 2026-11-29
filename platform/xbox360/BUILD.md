@@ -36,7 +36,7 @@ Copy `iptv360_xbox360.xex` into a folder on the console, then launch it from Aur
 ## What the native renderer currently implements
 
 - Native Xenos GPU frame loop at 720p, with vblank-paced double buffering.
-- Roboto TrueType font rasterized into ImGui's anti-aliased font atlas.
+- Gamepad navigation, focus highlighting, and large TV-friendly targets.
 - Gamepad navigation, focus highlighting, and large TV-friendly targets.
 - A modern dark theme with gradient hero panel, rounded cards, sidebar and status bar.
 - Overview plus Live TV, Guide, Sources, Favorites and Settings navigation destinations.
