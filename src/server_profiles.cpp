@@ -55,7 +55,7 @@ std::vector<std::string> split_tabs(const std::string& line) {
     std::vector<std::string> fields;
     std::size_t start = 0;
     for (;;) {
-        const auto end = line.find('\\t', start);
+        const auto end = line.find('\t', start);
         fields.push_back(line.substr(start, end == std::string::npos ? end : end - start));
         if (end == std::string::npos) break;
         start = end + 1;
@@ -67,10 +67,10 @@ std::vector<std::string> split_tabs(const std::string& line) {
 
 std::string serialize_profiles(const std::vector<ServerProfile>& profiles) {
     std::ostringstream out;
-    out << "IPTV360-PROFILES\\t1\\n";
+    out << "IPTV360-PROFILES\t1\n";
     for (const auto& profile : profiles) {
-        out << "P\\t" << encode(profile.id) << '\\t' << encode(profile.name) << '\\t'
-            << encode(profile.playlist_url) << '\\t' << encode(profile.epg_url) << '\\n';
+        out << "P\t" << encode(profile.id) << '\t' << encode(profile.name) << '\t'
+            << encode(profile.playlist_url) << '\t' << encode(profile.epg_url) << '\n';
     }
     return out.str();
 }
@@ -85,7 +85,7 @@ ProfileDocument parse_profiles(const std::string& text) {
 
     while (std::getline(input, line)) {
         ++line_number;
-        if (!line.empty() && line.back() == '\\r') line.pop_back();
+        if (!line.empty() && line.back() == '\r') line.pop_back();
         if (line.empty()) continue;
         const auto fields = split_tabs(line);
         if (!header_seen) {
