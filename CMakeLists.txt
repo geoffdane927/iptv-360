@@ -9,6 +9,7 @@ add_library(iptv360_core
     src/playback.cpp
     src/main_menu.cpp
     src/xmltv.cpp
+    src/theme.cpp
 )
 target_include_directories(iptv360_core PUBLIC include)
 target_compile_features(iptv360_core PUBLIC cxx_std_17)
@@ -32,4 +33,8 @@ if(IPTV360_BUILD_TESTS)
     add_executable(iptv360_xmltv_tests tests/test_xmltv.cpp)
     target_link_libraries(iptv360_xmltv_tests PRIVATE iptv360_core)
     add_test(NAME iptv360_xmltv_tests COMMAND iptv360_xmltv_tests)
+
+    add_executable(iptv360_theme_tests tests/test_theme.cpp)
+    target_link_libraries(iptv360_theme_tests PRIVATE iptv360_core)
+    add_test(NAME iptv360_theme_tests COMMAND iptv360_theme_tests)
 endif()
