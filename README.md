@@ -42,7 +42,8 @@ A new, controller-first IPTV client for the Xbox 360, designed to run as a nativ
 - `include/iptv360/` — portable core interfaces
 - `src/` — implementation
 - `tests/` — desktop tests
-- `platform/xbox360/` — Xbox 360 target integration notes and, later, platform source
+- `platform/xbox360/` — Xbox 360 target integration notes and platform source
+- `web/` — working desktop/browser dashboard preview and local video player
 - `docs/` — development roadmap
 
 ## Desktop core build
@@ -58,3 +59,20 @@ GitHub Actions runs the same portable-core build and test sequence. A successful
 ## Legal and privacy
 
 IPTV-360 is a player, not a source of channels. Use only playlists and streams you are authorized to access. Server credentials should remain on the device and must not be committed to this repository.
+
+
+## Modern dashboard preview (desktop/browser)
+
+A working responsive dashboard prototype lives in [`web/`](web/). Open [`web/index.html`](web/index.html) in a modern browser to try the UI. It uses smooth web fonts, gradients, rounded cards, responsive layouts, and large navigation targets.
+
+The preview currently supports:
+- Saving multiple M3U/M3U8 source URLs in browser local storage.
+- Importing M3U/M3U8 playlist files, parsing channel names/groups/TVG metadata, searching channels, and selecting a stream.
+- Playing local MP4/video files directly through the browser's HTML5 video support. Files remain local and are not uploaded.
+- A guide screen reserved for XMLTV data; current/next programme information is not populated until XMLTV support is added.
+
+**Important:** this is a desktop/browser preview, not the Xbox 360 executable. Browser stream playback depends on browser codec support and provider CORS rules. See [`web/README.md`](web/README.md).
+
+## Xbox 360 local video compatibility
+
+The Xbox 360 native playback path is separate from browser MP4 playback. The current homebrew XMedia2 implementation documented in the platform notes plays WMV/ASF (WMV3/VC-1 + WMA), not arbitrary MP4. The native MP4 path therefore needs a conversion stage to a supported WMV/ASF profile before the console can play it. See [`platform/xbox360/PLAYBACK.md`](platform/xbox360/PLAYBACK.md). No native MP4 decoder or finished `.xex` is claimed yet.
