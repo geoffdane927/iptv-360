@@ -40,8 +40,10 @@ int main() {
     iptv360::MainMenu menu;
     require(menu.items().size() == 6, "main menu has six destinations");
     require(menu.selected_item().action == iptv360::MenuAction::LiveTv, "Live TV is initial selection");
+    require(menu.activate() == iptv360::MenuAction::LiveTv, "confirm resolves selected destination");
     menu.handle(iptv360::MenuInput::Down);
     require(menu.selected_item().action == iptv360::MenuAction::Guide, "down selects guide");
+    require(menu.activate() == iptv360::MenuAction::Guide, "selected guide destination activates");
     menu.handle(iptv360::MenuInput::Up);
     require(menu.selected_index() == 0, "up returns to first item");
     menu.handle(iptv360::MenuInput::Up);
