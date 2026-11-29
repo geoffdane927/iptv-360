@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{B9E8D0A1-70C2-4B2A-9F11-360495036030}</ProjectGuid>
+    <Keyword>MakeFileProj</Keyword>
+    <RootNamespace>IPTV360Xbox360</RootNamespace>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <NMakeBuildCommandLine>call "$(SolutionDir)platform\xbox360\build-vs2010.cmd" "$(SolutionDir)" "$(Configuration)"</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>call "$(SolutionDir)platform\xbox360\build-vs2010.cmd" "$(SolutionDir)" "$(Configuration)" --clean</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>cmake -E rm -rf "$(SolutionDir)build-xbox360-vs2010"</NMakeCleanCommandLine>
+    <NMakeOutput>$(SolutionDir)build-xbox360-vs2010\iptv360_xbox360.xex</NMakeOutput>
+    <NMakePreprocessorDefinitions>IPTV360_XBOX360=1;%(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(SolutionDir)include;$(SolutionDir)platform\xbox360;%(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
+    <NMakeForcedIncludes></NMakeForcedIncludes>
+    <NMakeAssemblySearchPath></NMakeAssemblySearchPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(ProjectDir)..\..\README.md" />
+    <None Include="$(ProjectDir)BUILD.md" />
+    <None Include="$(ProjectDir)main.cpp" />
+    <None Include="$(ProjectDir)http_client.cpp" />
+    <None Include="$(ProjectDir)http_client.hpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>
