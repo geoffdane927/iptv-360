@@ -9,8 +9,9 @@
 - [ ] XMLTV parser, timezone handling, current/next programme lookup
 
 ## Xbox 360 application
-- [ ] Controller input abstraction (D-pad, A/B/X/Y, LB/RB, triggers, Start/Back)
-- [ ] 720p-first dashboard layout and focus navigation
+- [x] Portable main-menu destinations and wraparound navigation model
+- [ ] Xbox controller input adapter (D-pad, A/B/X/Y, LB/RB, triggers, Start/Back)
+- [ ] 720p-first dashboard renderer and focus visuals
 - [ ] Server manager and playlist refresh screens
 - [ ] Channel browser, categories, search, favorites
 - [ ] EPG now/next panel and schedule grid
@@ -19,9 +20,10 @@
 ## Networking and playback
 - [ ] HTTP playlist download with timeout, size limits, redirect handling
 - [ ] TLS capability investigation on the selected Xbox runtime
+- [x] Portable playback lifecycle, URL validation, media-kind detection, state/error reporting, and backend interface
 - [ ] Stream capability probing and useful error messages
 - [ ] HLS and MPEG-TS feasibility spike on real 360 and Xenia Canary
-- [ ] Playback backend integration only after codec/container tests
+- [ ] Xbox/Xenia demuxer-decoder backend after codec/container tests
 
 ## Test policy
 Every portable parser/data feature gets desktop tests. Platform features need separate real-console and Xenia test notes. Do not mark a stream format supported until it has been tested end-to-end with a legal sample stream.
