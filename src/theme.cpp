@@ -15,7 +15,16 @@ std::string serialize_theme(const ThemeSettings& s) {
         << static_cast<unsigned>(s.accent_b) << ' '
         << s.corner_rounding << ' '
         << s.interface_scale << ' '
-        << (s.compact_sidebar ? 1 : 0) << '\n';
+        << (s.compact_sidebar ? 1 : 0) << ' '
+        << static_cast<unsigned>(s.background_r) << ' '
+        << static_cast<unsigned>(s.background_g) << ' '
+        << static_cast<unsigned>(s.background_b) << ' '
+        << static_cast<unsigned>(s.sidebar_r) << ' '
+        << static_cast<unsigned>(s.sidebar_g) << ' '
+        << static_cast<unsigned>(s.sidebar_b) << ' '
+        << static_cast<unsigned>(s.panel_r) << ' '
+        << static_cast<unsigned>(s.panel_g) << ' '
+        << static_cast<unsigned>(s.panel_b) << '\n';
     return out.str();
 }
 
@@ -35,6 +44,18 @@ ThemeSettings parse_theme(const std::string& text) {
     result.corner_rounding = std::max(0.0f, std::min(rounding, 30.0f));
     result.interface_scale = std::max(0.75f, std::min(scale, 1.25f));
     result.compact_sidebar = compact != 0;
+    unsigned br = 9, bg = 14, bb = 26, sr = 12, sg = 19, sb = 34, pr = 20, pg = 29, pb = 48;
+    if (in >> br >> bg >> bb >> sr >> sg >> sb >> pr >> pg >> pb) {
+        result.background_r = static_cast<std::uint8_t>(std::min(br, 255u));
+        result.background_g = static_cast<std::uint8_t>(std::min(bg, 255u));
+        result.background_b = static_cast<std::uint8_t>(std::min(bb, 255u));
+        result.sidebar_r = static_cast<std::uint8_t>(std::min(sr, 255u));
+        result.sidebar_g = static_cast<std::uint8_t>(std::min(sg, 255u));
+        result.sidebar_b = static_cast<std::uint8_t>(std::min(sb, 255u));
+        result.panel_r = static_cast<std::uint8_t>(std::min(pr, 255u));
+        result.panel_g = static_cast<std::uint8_t>(std::min(pg, 255u));
+        result.panel_b = static_cast<std::uint8_t>(std::min(pb, 255u));
+    }
     return result;
 }
 
