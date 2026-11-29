@@ -76,3 +76,10 @@ The preview currently supports:
 ## Xbox 360 local video compatibility
 
 The Xbox 360 native playback path is separate from browser MP4 playback. The current homebrew XMedia2 implementation documented in the platform notes plays WMV/ASF (WMV3/VC-1 + WMA), not arbitrary MP4. The native MP4 path therefore needs a conversion stage to a supported WMV/ASF profile before the console can play it. See [`platform/xbox360/PLAYBACK.md`](platform/xbox360/PLAYBACK.md). No native MP4 decoder or finished `.xex` is claimed yet.
+
+
+## Native Xbox 360 dashboard renderer
+
+A native Xenos GPU dashboard shell is now in `platform/xbox360/`. It uses the XenosWorks xsdk GPU/presentation APIs and the ImGui-XSDK backend for controller navigation, rounded panels, gradient surfaces and anti-aliased Roboto text. Build instructions and controls are in [`platform/xbox360/BUILD.md`](platform/xbox360/BUILD.md).
+
+This is a real native source/build target, but it has not yet been compiled or launched in the user's local toolchain. The first native build should be treated as a bring-up test. The current Live TV, Guide, Sources, Favorites and Settings pages are navigation shells; data, storage and media adapters are still outstanding.
