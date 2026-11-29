@@ -6,7 +6,7 @@
 - [ ] Playlist metadata normalization and duplicate handling
 - [x] Multi-server profile model and versioned local-file serialization format
 - [ ] Xbox HDD/USB storage adapter and profile management UI
-- [ ] XMLTV parser, timezone handling, current/next programme lookup
+- [x] XMLTV programme parser, timezone-offset normalization, current/next lookup (portable core; native fetch/UI pending)
 
 ## Xbox 360 application
 - [x] Portable main-menu destinations and wraparound navigation model
@@ -41,7 +41,7 @@ The Xbox 360 is not a modern PC: memory, CPU, available TLS stacks, hardware dec
 | Multiple saved playlist URLs | Implemented in browser preview |
 | M3U/M3U8 file import and channel list | Implemented in browser preview |
 | Browser stream handoff and local MP4 playback | Implemented; browser codec/CORS limitations apply |
-| XMLTV current/next programme guide | Planned |
+| XMLTV current/next programme guide | Portable parser and now/next lookup added; native download/UI pending |
 | Native Xbox 360 dashboard renderer | Planned |
 | Native Xbox local MP4 playback | Requires conversion to an Xbox-supported WMV/ASF format, then XMedia2 playback integration |
 
