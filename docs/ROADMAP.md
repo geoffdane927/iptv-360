@@ -2,7 +2,7 @@
 
 ## Core/data layer
 - [x] Initial C++17 library structure
-- [ ] M3U/M3U8 parsing and regression tests
+- [x] M3U/M3U8 parsing and regression tests
 - [ ] Playlist metadata normalization and duplicate handling
 - [x] Multi-server profile model and versioned local-file serialization format
 - [ ] Xbox HDD/USB storage adapter and profile management UI
