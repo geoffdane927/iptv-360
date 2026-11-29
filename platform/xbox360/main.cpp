@@ -272,15 +272,9 @@ int main() {
     ImGuiIO& io = ImGui::GetIO();
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
     io.IniFilename = nullptr;
-    // A real TrueType face is shipped beside the XEX; ImGui rasterizes it into
-    // an anti-aliased atlas. Fall back to its built-in face if the asset is absent.
-    ImFont* dashboard_font = io.Fonts->AddFontFromFileTTF("game:\\Roboto-Medium.ttf", 21.0f);
-    if (dashboard_font != nullptr) {
-        io.FontDefault = dashboard_font;
-        xsdk_log_write("IPTV-360: loaded Roboto UI font");
-    } else {
-        xsdk_log_write("IPTV-360: Roboto font missing; using ImGui fallback font");
-    }
+    // Use ImGui's compiled-in default font. The XEX is self-contained:
+    // no TTF, font folder, or companion asset needs to be copied to the console.
+    xsdk_log_write("IPTV-360: using embedded ImGui default font");
     apply_style();
 
     if (!ImGui_ImplXsdk_Init()) {
