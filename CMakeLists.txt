@@ -6,6 +6,8 @@ option(IPTV360_BUILD_TESTS "Build portable core tests" ON)
 add_library(iptv360_core
     src/m3u.cpp
     src/server_profiles.cpp
+    src/playback.cpp
+    src/main_menu.cpp
 )
 target_include_directories(iptv360_core PUBLIC include)
 target_compile_features(iptv360_core PUBLIC cxx_std_17)
@@ -21,4 +23,8 @@ if(IPTV360_BUILD_TESTS)
     add_executable(iptv360_tests tests/test_m3u.cpp)
     target_link_libraries(iptv360_tests PRIVATE iptv360_core)
     add_test(NAME iptv360_tests COMMAND iptv360_tests)
+
+    add_executable(iptv360_app_tests tests/test_app.cpp)
+    target_link_libraries(iptv360_app_tests PRIVATE iptv360_core)
+    add_test(NAME iptv360_app_tests COMMAND iptv360_app_tests)
 endif()
