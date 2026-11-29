@@ -515,6 +515,21 @@ void draw_settings(float width, float height) {
     }
     ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 452.0f));
     ImGui::TextColored(ImVec4(0.38f, 0.85f, 0.70f, 1.0f), "%s", g_theme_status.c_str());
+
+    // Refresh style values live as the user changes appearance controls.
+    ImGuiStyle& style = ImGui::GetStyle();
+    style.FrameRounding = g_theme.corner_rounding;
+    style.ChildRounding = g_theme.corner_rounding;
+    style.PopupRounding = g_theme.corner_rounding;
+    style.ScrollbarRounding = g_theme.corner_rounding;
+    style.GrabRounding = g_theme.corner_rounding;
+    style.FramePadding = ImVec2(14, g_theme.compact_sidebar ? 7.0f : 10.0f);
+    style.ItemSpacing = ImVec2(8, g_theme.compact_sidebar ? 5.0f : 8.0f);
+    style.Colors[ImGuiCol_Text] = ImGui::ColorConvertU32ToFloat4(g.text);
+    style.Colors[ImGuiCol_WindowBg] = ImGui::ColorConvertU32ToFloat4(g.background);
+    style.Colors[ImGuiCol_Border] = ImGui::ColorConvertU32ToFloat4(g.line);
+    style.Colors[ImGuiCol_NavHighlight] = ImGui::ColorConvertU32ToFloat4(g.purple);
+    style.Colors[ImGuiCol_NavWindowingHighlight] = ImGui::ColorConvertU32ToFloat4(g.cyan);
 }
 
 void apply_style() {
