@@ -178,7 +178,7 @@ void toggle_channel_favorite(const iptv360::Channel& channel) {
 std::vector<iptv360::Channel> g_channels;
 iptv360::EpgDocument g_epg;
 int g_selected_channel = -1;
-char g_channel_search[128] = {};
+char g_channel_search[128] = {};\nint g_group_filter = 0;
 std::string g_channel_status = "Choose a source, then refresh its playlist.";
 const char* kActiveProfileFile = "game:\\iptv360-active.txt";
 
@@ -548,6 +548,40 @@ void draw_live_tv(float width, float height) {
 
     ImGui::SetCursorPos(ImVec2(left, height - 55.0f));
     ImGui::TextColored(ImVec4(0.38f, 0.85f, 0.70f, 1.0f), "%s", g_channel_status.c_str());
+}
+
+void draw_guide(float width, float height) {
+    const float left = kSidebarWidth + 38.0f;
+    text_at(left, 113, "TV Guide", g.text, 29.0f);
+    text_at(left, 153, "Current and upcoming programmes from your source's XMLTV feed.", g.muted, 12.0f);
+    const float top = 198.0f;
+    ImDrawList* draw = ImGui::GetWindowDrawList();
+    draw->AddRectFilled(ImVec2(left, top), ImVec2(width - 34.0f, height - 30.0f), g.panel, g_theme.corner_rounding);
+    draw->AddRect(ImVec2(left, top), ImVec2(width - 34.0f, height - 30.0f), g.line, g_theme.corner_rounding);
+    ImGui::SetCursorPos(ImVec2(left + 24.0f, top + 20.0f));
+    if (g_epg.programmes.empty()) {
+        ImGui::TextWrapped("No guide data loaded. Add an XMLTV URL in Sources, then refresh the playlist in Live TV.");
+        return;
+    }
+    const std::int64_t now = static_cast<std::int64_t>(std::time(nullptr));
+    ImGui::BeginChild("##guide_rows", ImVec2(width - left - 90.0f, height - top - 75.0f), false);
+    int rows = 0;
+    for (const auto& channel : g_channels) {
+        if (channel.tvg_id.empty()) continue;
+        const auto pair = iptv360::find_now_next(g_epg, channel.tvg_id, now);
+        if (!pair.now && !pair.next) continue;
+        ImGui::PushID(rows);
+        ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(g.cyan), "%s", channel.name.c_str());
+        ImGui::SameLine(320.0f);
+        ImGui::Text("NOW  %s", pair.now ? pair.now->title.c_str() : "—");
+        ImGui::SameLine(700.0f);
+        ImGui::Text("NEXT  %s", pair.next ? pair.next->title.c_str() : "—");
+        ImGui::Separator();
+        ImGui::PopID();
+        if (++rows >= 12) break;
+    }
+    if (rows == 0) ImGui::TextWrapped("No programme IDs matched the channels in this playlist. Check that the playlist tvg-id values match XMLTV channel IDs.");
+    ImGui::EndChild();
 }
 
 void draw_favorites(float width, float height, iptv360::MenuAction& active, bool& home_page) {
