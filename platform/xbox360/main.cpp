@@ -872,6 +872,9 @@ void draw_settings(float width, float height) {
         g_custom_accent[0] = accent.x;
         g_custom_accent[1] = accent.y;
         g_custom_accent[2] = accent.z;
+        g_theme.accent_r = static_cast<std::uint8_t>(accent.x * 255.0f);
+        g_theme.accent_g = static_cast<std::uint8_t>(accent.y * 255.0f);
+        g_theme.accent_b = static_cast<std::uint8_t>(accent.z * 255.0f);
     }
     ImGui::SameLine();
     ImGui::TextColored(ImVec4(0.60f, 0.66f, 0.76f, 1.0f), "Choose a complete preset");
