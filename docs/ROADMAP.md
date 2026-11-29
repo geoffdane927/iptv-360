@@ -44,3 +44,16 @@ The Xbox 360 is not a modern PC: memory, CPU, available TLS stacks, hardware dec
 | XMLTV current/next programme guide | Planned |
 | Native Xbox 360 dashboard renderer | Planned |
 | Native Xbox local MP4 playback | Requires conversion to an Xbox-supported WMV/ASF format, then XMedia2 playback integration |
+
+
+## Native Xbox 360 graphical dashboard milestone
+
+| Area | Status |
+|---|---|
+| XenosWorks xsdk native target and XEX packaging configuration | Added; local cross-build not yet verified |
+| 720p GPU presentation loop | Implemented in native entry point |
+| Anti-aliased TrueType UI font | Roboto asset copied beside XEX at build time; runtime load with fallback |
+| Rounded panels, gradient hero, navigation sidebar and status bar | Implemented |
+| Xbox controller navigation and Back/B behavior | Implemented through ImGui-XSDK backend |
+| Live TV, Guide, Sources, Favorites and Settings content | Navigation shells only |
+| Device storage, M3U source management, XMLTV EPG and native playback | Not yet integrated |
