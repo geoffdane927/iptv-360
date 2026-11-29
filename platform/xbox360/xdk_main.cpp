@@ -10,7 +10,6 @@ static D3DDevice* g_device = NULL;
 static int g_page = 0;
 static int g_selected = 0;
 static WORD g_previousButtons = 0;
-static UiVertex* g_unusedVertexDeclarationWorkaround = NULL;
 
 struct UiVertex
 {
