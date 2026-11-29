@@ -26,7 +26,7 @@ The output is `build-xbox360/iptv360_xbox360.xex`. Copy only this XEX to the con
 
 ## Run
 
-Copy both `iptv360_xbox360.xex` and `Roboto-Medium.ttf` into the same folder on the console, then launch the XEX from Aurora, XeXMenu or another homebrew file browser. xsdk writes `iptv360_xbox360.log` beside the XEX.
+Copy `iptv360_xbox360.xex` into a folder on the console, then launch it from Aurora, XeXMenu or another homebrew file browser. xsdk writes `iptv360_xbox360.log` beside the XEX.
 
 - D-pad / left stick: move through the navigation.
 - A: activate the selected item.
