@@ -78,6 +78,7 @@ static void DrawText(int x, int y, const char* text, int scale, D3DCOLOR color)
     while (*text)
     {
         char c = *text++;
+        if (c >= 'a' && c <= 'z') c = (char)(c - 'a' + 'A');
         if (c == ' ')
         {
             cursor += 6 * scale;
@@ -157,6 +158,22 @@ static void ReadController()
         }
         if (Pressed(b, XINPUT_GAMEPAD_DPAD_UP) && g_selected > 0) --g_selected;
         if (Pressed(b, XINPUT_GAMEPAD_DPAD_DOWN) && g_selected < 4) ++g_selected;
+        if (Pressed(b, XINPUT_GAMEPAD_A))
+        {
+            if (g_page == 0)
+            {
+                if (g_selected == 0) g_page = 1;
+                else if (g_selected == 1) g_page = 2;
+                else if (g_selected == 2) g_page = 3;
+                else g_page = 4;
+                g_selected = 0;
+            }
+            else if (g_page == 1 && g_selected == 1)
+            {
+                g_page = 4;
+                g_selected = 0;
+            }
+        }
         if (Pressed(b, XINPUT_GAMEPAD_B)) g_selected = 0;
         g_previousButtons = b;
     }
