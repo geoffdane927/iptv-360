@@ -3,6 +3,7 @@
 
 #include "iptv360/main_menu.hpp"
 #include "iptv360/server_profiles.hpp"
+#include "iptv360/theme.hpp"
 #include "xsdk/gpu.h"
 #include "xsdk/kernel.h"
 #include "xsdk/log.h"
@@ -39,6 +40,10 @@ struct Palette {
     ImU32 green = IM_COL32(89, 218, 166, 255);
 };
 Palette g;
+iptv360::ThemeSettings g_theme;
+float g_custom_accent[3] = {151.0f / 255.0f, 126.0f / 255.0f, 1.0f};
+std::string g_theme_status = "Theme settings are stored on this console.";
+const char* kThemeFile = "game:\\iptv360-theme.cfg";
 
 std::vector<iptv360::ServerProfile> g_profiles;
 char g_profile_name[128] = {};
@@ -47,6 +52,86 @@ char g_epg_url[768] = {};
 int g_selected_profile = -1;
 std::string g_profile_status = "Profiles are stored on the console.";
 const char* kProfileFile = "game:\\iptv360-profiles.txt";
+
+ImU32 rgb(unsigned r, unsigned green, unsigned b, unsigned a = 255) {
+    return IM_COL32(r, green, b, a);
+}
+
+void apply_palette() {
+    unsigned r = g_theme.accent_r, green = g_theme.accent_g, b = g_theme.accent_b;
+    switch (g_theme.preset) {
+    case iptv360::ThemePreset::Midnight:
+        g.background = rgb(9, 14, 26); g.sidebar = rgb(12, 19, 34);
+        g.panel = rgb(20, 29, 48); g.line = rgb(54, 67, 91, 150);
+        break;
+    case iptv360::ThemePreset::Ocean:
+        g.background = rgb(5, 20, 31); g.sidebar = rgb(7, 29, 43);
+        g.panel = rgb(12, 43, 59); g.line = rgb(45, 103, 125, 170);
+        r = 36; green = 190; b = 210;
+        break;
+    case iptv360::ThemePreset::AMOLED:
+        g.background = rgb(0, 0, 0); g.sidebar = rgb(5, 5, 7);
+        g.panel = rgb(15, 15, 18); g.line = rgb(66, 66, 75, 180);
+        r = 80; green = 220; b = 150;
+        break;
+    case iptv360::ThemePreset::Light:
+        g.background = rgb(235, 240, 248); g.sidebar = rgb(221, 229, 241);
+        g.panel = rgb(250, 252, 255); g.line = rgb(175, 188, 208, 220);
+        r = 91; green = 91; b = 210;
+        g.text = rgb(25, 35, 52); g.muted = rgb(91, 105, 127);
+        break;
+    case iptv360::ThemePreset::Sunset:
+        g.background = rgb(24, 13, 27); g.sidebar = rgb(35, 17, 35);
+        g.panel = rgb(51, 27, 45); g.line = rgb(112, 62, 76, 180);
+        r = 255; green = 125; b = 91;
+        break;
+    case iptv360::ThemePreset::Custom:
+        g.background = rgb(9, 14, 26); g.sidebar = rgb(12, 19, 34);
+        g.panel = rgb(20, 29, 48); g.line = rgb(54, 67, 91, 150);
+        break;
+    }
+    if (g_theme.preset != iptv360::ThemePreset::Light) {
+        g.text = rgb(242, 246, 255);
+        g.muted = rgb(143, 158, 184);
+    }
+    g.purple = rgb(r, green, b);
+    g.cyan = g_theme.preset == iptv360::ThemePreset::Ocean ? rgb(83, 220, 225) :
+             g_theme.preset == iptv360::ThemePreset::Sunset ? rgb(255, 183, 104) : rgb(91, 213, 226);
+    g.green = rgb(89, 218, 166);
+}
+
+void load_theme() {
+    std::ifstream file(kThemeFile, std::ios::binary);
+    if (file) {
+        const std::string data((std::istreambuf_iterator<char>(file)),
+                               std::istreambuf_iterator<char>());
+        g_theme = iptv360::parse_theme(data);
+    }
+    g_custom_accent[0] = g_theme.accent_r / 255.0f;
+    g_custom_accent[1] = g_theme.accent_g / 255.0f;
+    g_custom_accent[2] = g_theme.accent_b / 255.0f;
+    apply_palette();
+}
+
+bool save_theme() {
+    g_theme.accent_r = static_cast<std::uint8_t>(g_custom_accent[0] * 255.0f + 0.5f);
+    g_theme.accent_g = static_cast<std::uint8_t>(g_custom_accent[1] * 255.0f + 0.5f);
+    g_theme.accent_b = static_cast<std::uint8_t>(g_custom_accent[2] * 255.0f + 0.5f);
+    std::ofstream file(kThemeFile, std::ios::binary | std::ios::trunc);
+    if (!file) {
+        g_theme_status = "Could not save game:\\iptv360-theme.cfg";
+        return false;
+    }
+    const std::string data = iptv360::serialize_theme(g_theme);
+    file.write(data.data(), static_cast<std::streamsize>(data.size()));
+    file.flush();
+    if (!file.good()) {
+        g_theme_status = "Theme save failed.";
+        return false;
+    }
+    g_theme_status = "Theme saved on this console.";
+    return true;
+}
 
 void load_profiles() {
     std::ifstream file(kProfileFile, std::ios::binary);
@@ -373,21 +458,80 @@ void draw_sources(float width, float height) {
     ImGui::TextWrapped("Profiles save locally. Playlist downloading and playback are not connected in this build yet.");
 }
 
+void draw_settings(float width, float height) {
+    const float left = kSidebarWidth + 38.0f;
+    text_at(left, 113, "Personalize IPTV-360", g.text, 29.0f);
+    text_at(left, 153, "Change the look and feel. Your choices are saved locally.", g.muted, 12.0f);
+    const float top = 198.0f;
+    ImDrawList* draw = ImGui::GetWindowDrawList();
+    draw->AddRectFilled(ImVec2(left, top), ImVec2(width - 34.0f, height - 30.0f), g.panel, g_theme.corner_rounding);
+    draw->AddRect(ImVec2(left, top), ImVec2(width - 34.0f, height - 30.0f), g.line, g_theme.corner_rounding);
+
+    ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 25.0f));
+    ImGui::TextColored(ImVec4(0.58f, 0.66f, 0.82f, 1.0f), "COLOR SCHEME");
+    const char* presets[] = {"Midnight", "Ocean", "AMOLED black", "Light", "Sunset", "Custom"};
+    int selected = static_cast<int>(g_theme.preset);
+    ImGui::SetNextItemWidth(300.0f);
+    if (ImGui::Combo("##theme_preset", &selected, presets, IM_ARRAYSIZE(presets))) {
+        g_theme.preset = static_cast<iptv360::ThemePreset>(selected);
+        apply_palette();
+    }
+    ImGui::SameLine();
+    ImGui::TextColored(ImVec4(0.60f, 0.66f, 0.76f, 1.0f), "Choose a complete preset");
+
+    ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 112.0f));
+    ImGui::TextColored(ImVec4(0.58f, 0.66f, 0.82f, 1.0f), "CUSTOM ACCENT COLOR");
+    ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 139.0f));
+    if (ImGui::ColorEdit3("Accent", g_custom_accent,
+                          ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_PickerHueWheel)) {
+        g_theme.preset = iptv360::ThemePreset::Custom;
+        apply_palette();
+        g.purple = rgb(static_cast<unsigned>(g_custom_accent[0] * 255.0f),
+                       static_cast<unsigned>(g_custom_accent[1] * 255.0f),
+                       static_cast<unsigned>(g_custom_accent[2] * 255.0f));
+    }
+
+    ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 208.0f));
+    ImGui::TextColored(ImVec4(0.58f, 0.66f, 0.82f, 1.0f), "INTERFACE STYLE");
+    ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 237.0f));
+    ImGui::SetNextItemWidth(330.0f);
+    ImGui::SliderFloat("Corner rounding", &g_theme.corner_rounding, 0.0f, 30.0f, "%.0f px");
+    ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 285.0f));
+    ImGui::SetNextItemWidth(330.0f);
+    ImGui::SliderFloat("Interface scale", &g_theme.interface_scale, 0.75f, 1.25f, "%.2fx");
+    ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 335.0f));
+    ImGui::Checkbox("Compact spacing", &g_theme.compact_sidebar);
+
+    ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 395.0f));
+    if (ImGui::Button("Save appearance", ImVec2(180, 42))) save_theme();
+    ImGui::SameLine();
+    if (ImGui::Button("Reset appearance", ImVec2(170, 42))) {
+        g_theme = iptv360::ThemeSettings{};
+        g_custom_accent[0] = 151.0f / 255.0f;
+        g_custom_accent[1] = 126.0f / 255.0f;
+        g_custom_accent[2] = 1.0f;
+        apply_palette();
+        g_theme_status = "Defaults restored. Press Save appearance to keep them.";
+    }
+    ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 452.0f));
+    ImGui::TextColored(ImVec4(0.38f, 0.85f, 0.70f, 1.0f), "%s", g_theme_status.c_str());
+}
+
 void apply_style() {
     ImGuiStyle& style = ImGui::GetStyle();
     style.FontSizeBase = 20.0f;
     style.WindowPadding = ImVec2(0, 0);
-    style.FramePadding = ImVec2(14, 10);
-    style.ItemSpacing = ImVec2(8, 8);
+    style.FramePadding = ImVec2(14, g_theme.compact_sidebar ? 7.0f : 10.0f);
+    style.ItemSpacing = ImVec2(8, g_theme.compact_sidebar ? 5.0f : 8.0f);
     style.WindowRounding = 0.0f;
-    style.FrameRounding = 11.0f;
-    style.ChildRounding = 15.0f;
-    style.PopupRounding = 12.0f;
-    style.ScrollbarRounding = 10.0f;
-    style.GrabRounding = 10.0f;
+    style.FrameRounding = g_theme.corner_rounding;
+    style.ChildRounding = g_theme.corner_rounding;
+    style.PopupRounding = g_theme.corner_rounding;
+    style.ScrollbarRounding = g_theme.corner_rounding;
+    style.GrabRounding = g_theme.corner_rounding;
     style.WindowBorderSize = 0.0f;
     style.FrameBorderSize = 0.0f;
-    style.Colors[ImGuiCol_Text] = g.text;
+    style.ScaleAllSizes(g_theme.interface_scale);\n    style.Colors[ImGuiCol_Text] = g.text;
     style.Colors[ImGuiCol_WindowBg] = g.background;
     style.Colors[ImGuiCol_Border] = g.line;
     style.Colors[ImGuiCol_NavHighlight] = g.purple;
