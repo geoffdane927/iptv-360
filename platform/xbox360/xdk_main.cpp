@@ -6,6 +6,8 @@
 #include <d3d9.h>
 #include <d3dx9.h>
 #include <string.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 static LPDIRECT3D9 g_d3d = NULL;
 static D3DDevice* g_device = NULL;
@@ -15,6 +17,8 @@ static D3DPixelShader* g_pixelShader = NULL;
 static int g_page = 0;
 static int g_selected = 0;
 static WORD g_previousButtons = 0;
+static char g_servers[4][256];
+static int g_serverCount = 0;
 
 struct UiVertex
 {
@@ -189,6 +193,71 @@ static BOOL InitializeVideo()
     return TRUE;
 }
 
+
+static void LoadServers()
+{
+    FILE* f = fopen("game:\\iptv_servers.txt", "r");
+    char line[256];
+    g_serverCount = 0;
+    if (!f) return;
+    while (g_serverCount < 4 && fgets(line, sizeof(line), f))
+    {
+        size_t n = strlen(line);
+        while (n > 0 && (line[n - 1] == '\r' || line[n - 1] == '\n')) line[--n] = 0;
+        if (n > 0)
+        {
+            strncpy(g_servers[g_serverCount], line, 255);
+            g_servers[g_serverCount][255] = 0;
+            ++g_serverCount;
+        }
+    }
+    fclose(f);
+}
+
+static void SaveServers()
+{
+    FILE* f = fopen("game:\\iptv_servers.txt", "w");
+    int i;
+    if (!f) return;
+    for (i = 0; i < g_serverCount; ++i)
+    {
+        fputs(g_servers[i], f);
+        fputs("\r\n", f);
+    }
+    fclose(f);
+}
+
+static void AddServer()
+{
+    WCHAR input[256];
+    XOVERLAPPED overlapped;
+    DWORD result;
+    char url[256];
+    ZeroMemory(input, sizeof(input));
+    ZeroMemory(&overlapped, sizeof(overlapped));
+    result = XShowKeyboardUI(0, VKBD_LATIN_EMAIL, L"", L"Add IPTV Server",
+        L"Enter your M3U playlist URL", input, 256, &overlapped);
+    if (result != ERROR_IO_PENDING) return;
+    while (!XHasOverlappedIoCompleted(&overlapped)) Sleep(10);
+    if (overlapped.dwExtendedError != ERROR_SUCCESS) return;
+    if (g_serverCount >= 4) return;
+    ZeroMemory(url, sizeof(url));
+    wcstombs(url, input, sizeof(url) - 1);
+    if (url[0] == 0) return;
+    strncpy(g_servers[g_serverCount], url, 255);
+    g_servers[g_serverCount][255] = 0;
+    ++g_serverCount;
+    SaveServers();
+}
+
+static void RemoveLastServer()
+{
+    if (g_serverCount <= 0) return;
+    --g_serverCount;
+    g_servers[g_serverCount][0] = 0;
+    SaveServers();
+}
+
 static BOOL Pressed(WORD buttons, WORD mask)
 {
     return ((buttons & mask) != 0) && ((g_previousButtons & mask) == 0);
@@ -215,7 +284,9 @@ static void ReadController()
         if (Pressed(b, XINPUT_GAMEPAD_DPAD_DOWN) && g_selected < 4) ++g_selected;
         if (Pressed(b, XINPUT_GAMEPAD_A))
         {
-            if (g_page == 0)
+            if (g_page == 4 && g_selected == 0) AddServer();
+            else if (g_page == 4 && g_selected == 1) RemoveLastServer();
+            else if (g_page == 0)
             {
                 if (g_selected == 0) g_page = 1;
                 else if (g_selected == 1) g_page = 2;
@@ -287,11 +358,23 @@ static void DrawInterface()
     }
     else if (g_page == 1)
     {
-        DrawMenuRow(280, "CHANNEL LIST", "No playlist loaded yet", g_selected == 0);
-        DrawMenuRow(370, "ADD SOURCE", "Open Settings to configure an M3U URL", g_selected == 1);
-        DrawText(820, 310, "PLAYBACK", 2, cyan);
-        DrawText(820, 365, "NO CHANNEL", 2, muted);
-        DrawText(820, 405, "SELECTED", 2, muted);
+        int s;
+        DrawText(820, 260, "SAVED SERVERS", 2, cyan);
+        if (g_serverCount == 0)
+        {
+            DrawMenuRow(280, "NO SERVERS", "Open Settings then Add M3U Server", g_selected == 0);
+        }
+        else
+        {
+            for (s = 0; s < g_serverCount; ++s)
+            {
+                char label[32];
+                sprintf(label, "SERVER %d", s + 1);
+                DrawMenuRow(280 + s * 86, label, "M3U SOURCE SAVED", g_selected == s);
+            }
+        }
+        DrawText(820, 365, "PLAYER", 2, muted);
+        DrawText(820, 405, "NOT CONNECTED", 2, muted);
     }
     else if (g_page == 2)
     {
@@ -306,10 +389,15 @@ static void DrawInterface()
     }
     else
     {
-        DrawMenuRow(280, "PLAYLIST SOURCES", "M3U URL and local playlist configuration", g_selected == 0);
-        DrawMenuRow(370, "EPG SOURCE", "XMLTV guide URL configuration", g_selected == 1);
-        DrawMenuRow(460, "VIDEO QUALITY", "Automatic quality selection (not connected yet)", g_selected == 2);
-        DrawMenuRow(550, "NETWORK", "Xbox network configuration", g_selected == 3);
+        DrawMenuRow(280, "ADD M3U SERVER", "Enter a playlist URL with the Xbox on-screen keyboard", g_selected == 0);
+        DrawMenuRow(370, "REMOVE LAST SERVER", "Remove the most recently saved playlist", g_selected == 1);
+        DrawMenuRow(460, "SAVED SERVERS", "Press Live TV to see saved playlist entries", g_selected == 2);
+        DrawMenuRow(550, "NETWORK", "Uses your Xbox network connection", g_selected == 3);
+        {
+            char countText[32];
+            sprintf(countText, "SAVED: %d OF 4", g_serverCount);
+            DrawText(820, 310, countText, 2, cyan);
+        }
     }
 
     DrawRect(0, 674, 1280, 46, D3DCOLOR_ARGB(255, 15, 25, 41));
@@ -321,6 +409,7 @@ static void DrawInterface()
 
 void __cdecl main()
 {
+    LoadServers();
     if (!InitializeVideo())
     {
         for (;;) Sleep(1000);
