@@ -29,7 +29,7 @@ struct UiVertex
 static const int SCREEN_W = 1280;
 static const int SCREEN_H = 720;
 
-static const unsigned char g_font[40][7] =
+static const unsigned char g_font[48][7] =
 {
     {14,17,17,31,17,17,17}, {30,17,17,30,17,17,30}, {14,17,16,16,16,17,14},
     {30,17,17,17,17,17,30}, {31,16,16,30,16,16,31}, {31,16,16,30,16,16,16},
@@ -44,7 +44,10 @@ static const unsigned char g_font[40][7] =
     {30,1,1,14,1,1,30}, {2,6,10,18,31,2,2}, {31,16,16,30,1,1,30},
     {14,16,16,30,17,17,14}, {31,1,2,4,8,8,8}, {14,17,17,14,17,17,14},
     {14,17,17,15,1,1,14}, {14,17,17,17,17,17,14},
-    {4,12,4,4,4,12,4}, {0,0,0,31,0,0,0}, {0,0,0,0,0,0,0}
+    {4,12,4,4,4,12,4}, {0,0,0,31,0,0,0}, {0,0,0,0,0,0,0},
+    {0,4,4,0,4,4,0}, {0,0,0,0,0,12,12}, {1,2,2,4,8,8,16},
+    {0,0,0,0,0,0,31}, {0,4,14,31,14,4,0}, {0,0,31,0,31,0,0},
+    {4,4,0,0,0,0,0}, {0,0,4,4,0,4,4}
 };
 
 static int GlyphIndex(char c)
@@ -52,6 +55,14 @@ static int GlyphIndex(char c)
     if (c >= 'A' && c <= 'Z') return c - 'A';
     if (c >= '0' && c <= '9') return 26 + c - '0';
     if (c == '-') return 38;
+    if (c == ':') return 40;
+    if (c == '.') return 41;
+    if (c == '/') return 42;
+    if (c == '_') return 43;
+    if (c == '+') return 44;
+    if (c == '=') return 45;
+    if (c == '\'') return 46;
+    if (c == ',') return 47;
     return 39;
 }
 
@@ -103,7 +114,7 @@ static void DrawText(int x, int y, const char* text, int scale, D3DCOLOR color)
                 if (g_font[index][row] & (1 << (4 - col)))
                     DrawRect((float)(cursor + col * scale),
                              (float)(y + row * scale),
-                             (float)scale, (float)scale, color);
+                             (float)scale + 0.35f, (float)scale + 0.35f, color);
             }
         }
         cursor += 6 * scale;
