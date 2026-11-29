@@ -29,6 +29,39 @@ if(NOT imgui_xenon_POPULATED)
 endif()
 set(IMGUI_DIR "${imgui_xenon_SOURCE_DIR}")
 
+# HTTP/HTTPS transport for playlist and XMLTV downloads. The XenosWorks
+# curl fork supplies an xsdk-specific Mbed TLS configuration.
+FetchContent_Declare(mbedtls_xenon
+    GIT_REPOSITORY https://github.com/xenosworks/mbedtls-xenon.git
+    GIT_TAG main
+    GIT_SHALLOW FALSE
+)
+FetchContent_GetProperties(mbedtls_xenon)
+if(NOT mbedtls_xenon_POPULATED)
+    FetchContent_Populate(mbedtls_xenon)
+endif()
+set(ENABLE_PROGRAMS OFF CACHE BOOL "" FORCE)
+set(ENABLE_TESTING OFF CACHE BOOL "" FORCE)
+set(GEN_FILES OFF CACHE BOOL "" FORCE)
+set(DISABLE_PACKAGE_CONFIG_AND_INSTALL ON CACHE BOOL "" FORCE)
+add_subdirectory("${mbedtls_xenon_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/mbedtls" EXCLUDE_FROM_ALL)
+
+FetchContent_Declare(curl_xenon
+    GIT_REPOSITORY https://github.com/xenosworks/curl-xenon.git
+    GIT_TAG xenon
+    GIT_SHALLOW FALSE
+)
+FetchContent_GetProperties(curl_xenon)
+if(NOT curl_xenon_POPULATED)
+    FetchContent_Populate(curl_xenon)
+endif()
+set(CURL_DISABLE_INSTALL ON CACHE BOOL "" FORCE)
+set(MBEDTLS_INCLUDE_DIR "${mbedtls_xenon_SOURCE_DIR}/include" CACHE PATH "" FORCE)
+set(MBEDTLS_LIBRARY mbedtls CACHE STRING "" FORCE)
+set(MBEDX509_LIBRARY mbedx509 CACHE STRING "" FORCE)
+set(MBEDCRYPTO_LIBRARY mbedcrypto CACHE STRING "" FORCE)
+add_subdirectory("${curl_xenon_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/curl" EXCLUDE_FROM_ALL)
+
 add_library(iptv360_imgui STATIC
     "${IMGUI_DIR}/imgui.cpp"
     "${IMGUI_DIR}/imgui_draw.cpp"
@@ -45,7 +78,7 @@ add_subdirectory("${IPTV360_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/portable-core" E
 
 add_executable(iptv360_xbox360 main.cpp)
 target_include_directories(iptv360_xbox360 PRIVATE "${XSDK_ROOT}/include")
-target_link_libraries(iptv360_xbox360 PRIVATE iptv360_core iptv360_imgui)
+target_link_libraries(iptv360_xbox360 PRIVATE iptv360_core iptv360_imgui CURL::libcurl mbedtls)
 target_compile_features(iptv360_xbox360 PRIVATE cxx_std_17)
 target_compile_options(iptv360_xbox360 PRIVATE -Wall -Wextra)
 xsdk_add_xex(iptv360_xbox360 TITLE_ID 0x49503630 NAME "IPTV-360")
