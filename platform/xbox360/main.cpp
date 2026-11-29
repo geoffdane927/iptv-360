@@ -14,6 +14,7 @@
 #include "xsdk/present.h"
 #include "xsdk/splash.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <ctime>
 #include <cstdio>
@@ -750,7 +751,18 @@ void draw_sources(float width, float height) {
     }
     ImGui::SameLine();
     if (g_selected_profile >= 0 && ImGui::Button("Delete source", ImVec2(130, 40))) {
+        const std::string removed_id = g_profiles[static_cast<std::size_t>(g_selected_profile)].id;
         g_profiles.erase(g_profiles.begin() + g_selected_profile);
+        g_favorites.erase(std::remove_if(g_favorites.begin(), g_favorites.end(),
+            [&removed_id](const iptv360::Favorite& favorite) { return favorite.profile_id == removed_id; }),
+            g_favorites.end());
+        if (g_active_profile_id == removed_id) {
+            g_active_profile_id = g_profiles.empty() ? std::string{} : g_profiles.front().id;
+            g_channels.clear();
+            g_epg = {};
+            save_active_profile();
+        }
+        save_favorites();
         g_selected_profile = -1;
         g_profile_name[0] = 0;
         g_playlist_url[0] = 0;
