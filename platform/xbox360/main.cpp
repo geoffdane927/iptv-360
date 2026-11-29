@@ -45,7 +45,6 @@ char g_playlist_url[768] = {};
 char g_epg_url[768] = {};
 int g_selected_profile = -1;
 std::string g_profile_status = "Profiles are stored on the console.";
-bool g_profiles_loaded = false;
 const char* kProfileFile = "game:\\iptv360-profiles.txt";
 
 void load_profiles() {
@@ -58,7 +57,6 @@ void load_profiles() {
         if (!parsed.warnings.empty())
             g_profile_status = parsed.warnings.front().c_str();
     }
-    g_profiles_loaded = true;
 }
 
 bool save_profiles() {
