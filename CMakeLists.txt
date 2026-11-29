@@ -11,6 +11,7 @@ add_library(iptv360_core
     src/xmltv.cpp
     src/theme.cpp
     src/favorites.cpp
+    src/video_quality.cpp
 )
 target_include_directories(iptv360_core PUBLIC include)
 target_compile_features(iptv360_core PUBLIC cxx_std_17)
@@ -43,3 +44,7 @@ if(IPTV360_BUILD_TESTS)
     target_link_libraries(iptv360_favorites_tests PRIVATE iptv360_core)
     add_test(NAME iptv360_favorites_tests COMMAND iptv360_favorites_tests)
 endif()
+
+    add_executable(iptv360_video_quality_tests tests/test_video_quality.cpp)
+    target_link_libraries(iptv360_video_quality_tests PRIVATE iptv360_core)
+    add_test(NAME iptv360_video_quality_tests COMMAND iptv360_video_quality_tests)
