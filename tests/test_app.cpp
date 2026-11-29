@@ -28,11 +28,14 @@ public:
     void stop() override { status = {}; stopped = true; }
     bool seek(std::uint64_t value) override { sought = value; return true; }
     iptv360::BackendStatus poll() override { return status; }
+    bool set_max_resolution(iptv360::VideoResolution value) override { selected_resolution = value; ++quality_changes; return true; }
 
     std::string opened;
     iptv360::BackendStatus status;
     std::uint64_t sought = 0;
     bool stopped = false;
+    iptv360::VideoResolution selected_resolution = iptv360::VideoResolution::R480;
+    int quality_changes = 0;
 };
 }
 
@@ -53,11 +56,25 @@ int main() {
 
     FakeBackend backend;
     iptv360::PlaybackEngine player(backend);
+    iptv360::VideoQualitySettings manual_quality;
+    manual_quality.mode = iptv360::VideoQualityMode::Manual;
+    manual_quality.manual_resolution = iptv360::VideoResolution::R720;
+    player.configure_quality(manual_quality);
     require(player.open("https://media.example/live/index.m3u8?token=abc"), "valid HLS URL opens");
+    require(backend.selected_resolution == iptv360::VideoResolution::R720, "manual quality reaches backend on open");
     require(player.info().state == iptv360::PlaybackState::Buffering, "open enters buffering");
     require(player.info().kind == iptv360::MediaKind::Hls, "HLS kind detected despite query string");
     player.update();
     require(player.info().state == iptv360::PlaybackState::Playing, "backend state polled");
+    iptv360::VideoQualitySettings automatic_quality;
+    player.configure_quality(automatic_quality);
+    backend.status.throughput_bps = 400000;
+    backend.status.decode_fps = 17.0f;
+    backend.status.buffer_seconds = 1.0f;
+    backend.status.dropped_frame_ratio = 0.15f;
+    player.update();
+    require(backend.selected_resolution == iptv360::VideoResolution::R360,
+            "automatic quality responds to poor decode, buffer and bandwidth metrics");
     player.pause();
     require(player.info().state == iptv360::PlaybackState::Paused, "pause updates state");
     require(!player.seek(1000), "non-seekable live stream rejects seek");
