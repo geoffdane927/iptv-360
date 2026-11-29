@@ -782,6 +782,59 @@ void draw_sources(float width, float height) {
     ImGui::TextWrapped("Profiles save locally. Playlist downloading and playback are not connected in this build yet.");
 }
 
+void apply_widget_colors() {
+    ImGuiStyle& style = ImGui::GetStyle();
+    const ImVec4 bg = ImGui::ColorConvertU32ToFloat4(g.background);
+    const ImVec4 side = ImGui::ColorConvertU32ToFloat4(g.sidebar);
+    const ImVec4 panel = ImGui::ColorConvertU32ToFloat4(g.panel);
+    const ImVec4 line = ImGui::ColorConvertU32ToFloat4(g.line);
+    ImVec4 accent = ImGui::ColorConvertU32ToFloat4(g.purple);
+    ImVec4 accent_soft = accent;
+    accent_soft.w = 0.30f;
+    ImVec4 accent_active = accent;
+    accent_active.w = 0.58f;
+    ImVec4 hover = ImGui::ColorConvertU32ToFloat4(g.cyan);
+    hover.w = 0.28f;
+
+    style.Colors[ImGuiCol_Text] = ImGui::ColorConvertU32ToFloat4(g.text);
+    style.Colors[ImGuiCol_TextDisabled] = ImGui::ColorConvertU32ToFloat4(g.muted);
+    style.Colors[ImGuiCol_WindowBg] = bg;
+    style.Colors[ImGuiCol_ChildBg] = panel;
+    style.Colors[ImGuiCol_PopupBg] = panel;
+    style.Colors[ImGuiCol_Border] = line;
+    style.Colors[ImGuiCol_FrameBg] = side;
+    style.Colors[ImGuiCol_FrameBgHovered] = accent_soft;
+    style.Colors[ImGuiCol_FrameBgActive] = accent_active;
+    style.Colors[ImGuiCol_TitleBg] = side;
+    style.Colors[ImGuiCol_TitleBgActive] = side;
+    style.Colors[ImGuiCol_MenuBarBg] = side;
+    style.Colors[ImGuiCol_ScrollbarBg] = side;
+    style.Colors[ImGuiCol_ScrollbarGrab] = line;
+    style.Colors[ImGuiCol_ScrollbarGrabHovered] = accent_soft;
+    style.Colors[ImGuiCol_ScrollbarGrabActive] = accent_active;
+    style.Colors[ImGuiCol_CheckMark] = accent;
+    style.Colors[ImGuiCol_SliderGrab] = accent;
+    style.Colors[ImGuiCol_SliderGrabActive] = hover;
+    style.Colors[ImGuiCol_Button] = panel;
+    style.Colors[ImGuiCol_ButtonHovered] = accent_soft;
+    style.Colors[ImGuiCol_ButtonActive] = accent_active;
+    style.Colors[ImGuiCol_Header] = accent_soft;
+    style.Colors[ImGuiCol_HeaderHovered] = accent_active;
+    style.Colors[ImGuiCol_HeaderActive] = accent_active;
+    style.Colors[ImGuiCol_Separator] = line;
+    style.Colors[ImGuiCol_SeparatorHovered] = accent;
+    style.Colors[ImGuiCol_SeparatorActive] = hover;
+    style.Colors[ImGuiCol_ResizeGrip] = accent_soft;
+    style.Colors[ImGuiCol_ResizeGripHovered] = accent;
+    style.Colors[ImGuiCol_ResizeGripActive] = accent_active;
+    style.Colors[ImGuiCol_Tab] = side;
+    style.Colors[ImGuiCol_TabHovered] = accent_soft;
+    style.Colors[ImGuiCol_TabSelected] = panel;
+    style.Colors[ImGuiCol_TextSelectedBg] = accent_soft;
+    style.Colors[ImGuiCol_NavHighlight] = accent;
+    style.Colors[ImGuiCol_NavWindowingHighlight] = hover;
+}
+
 void draw_settings(float width, float height) {
     const float left = kSidebarWidth + 38.0f;
     text_at(left, 113, "Personalize IPTV-360", g.text, 29.0f);
@@ -887,11 +940,7 @@ void draw_settings(float width, float height) {
     style.GrabRounding = g_theme.corner_rounding;
     style.FramePadding = ImVec2(14, g_theme.compact_sidebar ? 7.0f : 10.0f);
     style.ItemSpacing = ImVec2(8, g_theme.compact_sidebar ? 5.0f : 8.0f);
-    style.Colors[ImGuiCol_Text] = ImGui::ColorConvertU32ToFloat4(g.text);
-    style.Colors[ImGuiCol_WindowBg] = ImGui::ColorConvertU32ToFloat4(g.background);
-    style.Colors[ImGuiCol_Border] = ImGui::ColorConvertU32ToFloat4(g.line);
-    style.Colors[ImGuiCol_NavHighlight] = ImGui::ColorConvertU32ToFloat4(g.purple);
-    style.Colors[ImGuiCol_NavWindowingHighlight] = ImGui::ColorConvertU32ToFloat4(g.cyan);
+    apply_widget_colors();
 }
 
 void apply_style() {
@@ -909,11 +958,7 @@ void apply_style() {
     style.WindowBorderSize = 0.0f;
     style.FrameBorderSize = 0.0f;
     style.ScaleAllSizes(g_theme.interface_scale);
-    style.Colors[ImGuiCol_Text] = g.text;
-    style.Colors[ImGuiCol_WindowBg] = g.background;
-    style.Colors[ImGuiCol_Border] = g.line;
-    style.Colors[ImGuiCol_NavHighlight] = g.purple;
-    style.Colors[ImGuiCol_NavWindowingHighlight] = g.cyan;
+    apply_widget_colors();
     style.Colors[ImGuiCol_NavWindowingDimBg] = IM_COL32(0, 0, 0, 100);
 }
 } // namespace
