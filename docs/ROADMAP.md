@@ -4,7 +4,8 @@
 - [x] Initial C++17 library structure
 - [ ] M3U/M3U8 parsing and regression tests
 - [ ] Playlist metadata normalization and duplicate handling
-- [ ] Persistent server profiles (multiple named URLs; no secrets in logs)
+- [x] Multi-server profile model and versioned local-file serialization format
+- [ ] Xbox HDD/USB storage adapter and profile management UI
 - [ ] XMLTV parser, timezone handling, current/next programme lookup
 
 ## Xbox 360 application
