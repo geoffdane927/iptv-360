@@ -4,9 +4,13 @@
 
 #include <xtl.h>
 #include <d3d9.h>
+#include <d3dx9.h>
 
 static LPDIRECT3D9 g_d3d = NULL;
 static D3DDevice* g_device = NULL;
+static D3DVertexDeclaration* g_vertexDecl = NULL;
+static D3DVertexShader* g_vertexShader = NULL;
+static D3DPixelShader* g_pixelShader = NULL;
 static int g_page = 0;
 static int g_selected = 0;
 static WORD g_previousButtons = 0;
@@ -52,8 +56,8 @@ static int g_vertexCount = 0;
 static void FlushRects()
 {
     if (g_vertexCount == 0) return;
-    g_device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, g_vertexCount / 3,
-        g_vertices, sizeof(UiVertex));
+    D3DDevice_DrawVerticesUP(g_device, D3DPT_TRIANGLELIST,
+        g_vertexCount / 3, g_vertices, sizeof(UiVertex));
     g_vertexCount = 0;
 }
 
@@ -125,12 +129,62 @@ static BOOL InitializeVideo()
         return FALSE;
     }
 
-    g_device->SetVertexShader(NULL);
-    g_device->SetPixelShader(NULL);
-    g_device->SetFVF(D3DFVF_XYZRHW | D3DFVF_DIFFUSE);
-    g_device->SetRenderState(D3DRS_LIGHTING, FALSE);
-    g_device->SetRenderState(D3DRS_ZENABLE, FALSE);
-    g_device->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+    // Xbox 360 uses programmable shaders and vertex declarations; it does
+    // not expose the desktop D3D9 fixed-function FVF/lighting pipeline.
+    static const D3DVERTEXELEMENT9 elements[] =
+    {
+        { 0,  0, D3DDECLTYPE_FLOAT4, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_POSITION, 0 },
+        { 0, 16, D3DDECLTYPE_D3DCOLOR, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_COLOR, 0 },
+        D3DDECL_END()
+    };
+
+    static const char vertexSource[] =
+        "struct VS_IN { float4 pos : POSITION0; float4 color : COLOR0; };"
+        "struct VS_OUT { float4 pos : POSITION0; float4 color : COLOR0; };"
+        "VS_OUT main(VS_IN v) { VS_OUT o; o.pos = v.pos; o.color = v.color; return o; }";
+
+    static const char pixelSource[] =
+        "float4 main(float4 color : COLOR0) : COLOR0 { return color; }";
+
+    ID3DXBuffer* code = NULL;
+    ID3DXBuffer* errors = NULL;
+    HRESULT hr;
+
+    g_vertexDecl = D3DDevice_CreateVertexDeclaration(elements);
+    if (!g_vertexDecl) return FALSE;
+
+    hr = D3DXCompileShader(vertexSource, (UINT)strlen(vertexSource),
+        NULL, NULL, "main", "vs_2_0", 0, &code, &errors, NULL);
+    if (FAILED(hr) || !code)
+    {
+        if (errors) errors->lpVtbl->Release(errors);
+        return FALSE;
+    }
+    g_vertexShader = D3DDevice_CreateVertexShader(
+        (const DWORD*)code->lpVtbl->GetBufferPointer(code));
+    code->lpVtbl->Release(code);
+    code = NULL;
+    if (errors) { errors->lpVtbl->Release(errors); errors = NULL; }
+    if (!g_vertexShader) return FALSE;
+
+    hr = D3DXCompileShader(pixelSource, (UINT)strlen(pixelSource),
+        NULL, NULL, "main", "ps_2_0", 0, &code, &errors, NULL);
+    if (FAILED(hr) || !code)
+    {
+        if (errors) errors->lpVtbl->Release(errors);
+        return FALSE;
+    }
+    g_pixelShader = D3DDevice_CreatePixelShader(
+        (const DWORD*)code->lpVtbl->GetBufferPointer(code));
+    code->lpVtbl->Release(code);
+    if (errors) errors->lpVtbl->Release(errors);
+    if (!g_pixelShader) return FALSE;
+
+    D3DDevice_SetVertexDeclaration(g_device, g_vertexDecl);
+    D3DDevice_SetVertexShader(g_device, g_vertexShader);
+    D3DDevice_SetPixelShader(g_device, g_pixelShader);
+    D3DDevice_SetRenderState(g_device, D3DRS_ZENABLE, FALSE);
+    D3DDevice_SetRenderState(g_device, D3DRS_ALPHABLENDENABLE, FALSE);
     return TRUE;
 }
 
@@ -274,13 +328,13 @@ void __cdecl main()
     for (;;)
     {
         ReadController();
-        g_device->Clear(0, NULL, D3DCLEAR_TARGET,
-            D3DCOLOR_ARGB(255, 9, 14, 26), 1.0f, 0);
-        g_device->BeginScene();
+        D3DDevice_Clear(g_device, 0, NULL, D3DCLEAR_TARGET,
+            D3DCOLOR_ARGB(255, 9, 14, 26), 1.0f, 0, FALSE);
+        D3DDevice_BeginScene(g_device);
         g_vertexCount = 0;
         DrawInterface();
         FlushRects();
-        g_device->EndScene();
-        g_device->Present(NULL, NULL, NULL, NULL);
+        D3DDevice_EndScene(g_device);
+        D3DDevice_Present(g_device);
     }
 }
