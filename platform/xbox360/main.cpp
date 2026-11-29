@@ -110,6 +110,21 @@ void apply_palette() {
     g.green = rgb(89, 218, 166);
 }
 
+void capture_theme_surfaces() {
+    const ImVec4 bg = ImGui::ColorConvertU32ToFloat4(g.background);
+    const ImVec4 side = ImGui::ColorConvertU32ToFloat4(g.sidebar);
+    const ImVec4 panel = ImGui::ColorConvertU32ToFloat4(g.panel);
+    g_theme.background_r = static_cast<std::uint8_t>(bg.x * 255.0f + 0.5f);
+    g_theme.background_g = static_cast<std::uint8_t>(bg.y * 255.0f + 0.5f);
+    g_theme.background_b = static_cast<std::uint8_t>(bg.z * 255.0f + 0.5f);
+    g_theme.sidebar_r = static_cast<std::uint8_t>(side.x * 255.0f + 0.5f);
+    g_theme.sidebar_g = static_cast<std::uint8_t>(side.y * 255.0f + 0.5f);
+    g_theme.sidebar_b = static_cast<std::uint8_t>(side.z * 255.0f + 0.5f);
+    g_theme.panel_r = static_cast<std::uint8_t>(panel.x * 255.0f + 0.5f);
+    g_theme.panel_g = static_cast<std::uint8_t>(panel.y * 255.0f + 0.5f);
+    g_theme.panel_b = static_cast<std::uint8_t>(panel.z * 255.0f + 0.5f);
+}
+
 void load_theme() {
     std::ifstream file(kThemeFile, std::ios::binary);
     if (file) {
@@ -790,6 +805,7 @@ void draw_settings(float width, float height) {
     ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 139.0f));
     if (ImGui::ColorEdit3("Accent", g_custom_accent,
                           ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_PickerHueWheel)) {
+        capture_theme_surfaces();
         g_theme.preset = iptv360::ThemePreset::Custom;
         g_theme.accent_r = static_cast<std::uint8_t>(g_custom_accent[0] * 255.0f);
         g_theme.accent_g = static_cast<std::uint8_t>(g_custom_accent[1] * 255.0f);
@@ -802,6 +818,7 @@ void draw_settings(float width, float height) {
 
     ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 180.0f));
     if (ImGui::ColorEdit3("Background", g_custom_background, ImGuiColorEditFlags_NoInputs)) {
+        capture_theme_surfaces();
         g_theme.preset = iptv360::ThemePreset::Custom;
         g_theme.background_r = static_cast<std::uint8_t>(g_custom_background[0] * 255.0f);
         g_theme.background_g = static_cast<std::uint8_t>(g_custom_background[1] * 255.0f);
@@ -810,6 +827,7 @@ void draw_settings(float width, float height) {
     }
     ImGui::SameLine(270.0f);
     if (ImGui::ColorEdit3("Sidebar", g_custom_sidebar, ImGuiColorEditFlags_NoInputs)) {
+        capture_theme_surfaces();
         g_theme.preset = iptv360::ThemePreset::Custom;
         g_theme.sidebar_r = static_cast<std::uint8_t>(g_custom_sidebar[0] * 255.0f);
         g_theme.sidebar_g = static_cast<std::uint8_t>(g_custom_sidebar[1] * 255.0f);
@@ -818,6 +836,7 @@ void draw_settings(float width, float height) {
     }
     ImGui::SameLine(500.0f);
     if (ImGui::ColorEdit3("Panels", g_custom_panel, ImGuiColorEditFlags_NoInputs)) {
+        capture_theme_surfaces();
         g_theme.preset = iptv360::ThemePreset::Custom;
         g_theme.panel_r = static_cast<std::uint8_t>(g_custom_panel[0] * 255.0f);
         g_theme.panel_g = static_cast<std::uint8_t>(g_custom_panel[1] * 255.0f);
