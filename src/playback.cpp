@@ -13,7 +13,7 @@ std::string lower(std::string value) {
 }
 }
 
-PlaybackEngine::PlaybackEngine(PlaybackBackend& backend) : backend_(backend) {}
+PlaybackEngine::PlaybackEngine(PlaybackBackend& backend) : backend_(backend), quality_controller_() {}
 
 MediaKind PlaybackEngine::detect_kind(const std::string& url) {
     const auto value = lower(url);
@@ -45,6 +45,9 @@ bool PlaybackEngine::open(const std::string& url) {
         info_.message = error.empty() ? "The playback backend could not open this stream." : error;
         return false;
     }
+    quality_controller_.reset();
+    quality_decision_ = quality_controller_.update({});
+    backend_.set_max_resolution(quality_decision_.maximum_height);
     backend_.play();
     info_.state = PlaybackState::Buffering;
     info_.message = "Opening stream...";
@@ -68,6 +71,13 @@ void PlaybackEngine::stop() {
     info_.state = PlaybackState::Stopped;
 }
 
+void PlaybackEngine::configure_quality(VideoQualitySettings settings) {
+    quality_controller_.configure(settings);
+    quality_decision_ = quality_controller_.update({});
+    if (info_.state != PlaybackState::Stopped && info_.state != PlaybackState::Failed)
+        backend_.set_max_resolution(quality_decision_.maximum_height);
+}
+
 bool PlaybackEngine::seek(std::uint64_t position_ms) {
     if (!info_.seekable) return false;
     return backend_.seek(std::min(position_ms, info_.duration_ms));
@@ -76,6 +86,11 @@ bool PlaybackEngine::seek(std::uint64_t position_ms) {
 const PlaybackInfo& PlaybackEngine::update() {
     if (info_.state == PlaybackState::Stopped || info_.state == PlaybackState::Failed) return info_;
     const auto status = backend_.poll();
+    const StreamMetrics metrics{status.throughput_bps, status.decode_fps,
+                                status.buffer_seconds, status.dropped_frame_ratio};
+    quality_decision_ = quality_controller_.update(metrics);
+    if (quality_decision_.changed)
+        backend_.set_max_resolution(quality_decision_.maximum_height);
     info_.state = status.state;
     info_.position_ms = status.position_ms;
     info_.duration_ms = status.duration_ms;
