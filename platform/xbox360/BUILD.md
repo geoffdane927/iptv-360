@@ -1,66 +1,42 @@
-# Native Xbox 360 dashboard
+# Official Microsoft Xbox 360 XDK build
 
-The native dashboard uses [XenosWorks xsdk](https://github.com/xenosworks/xsdk) for Xenos GPU/presentation and controller input, plus [imgui-xenon](https://github.com/xenosworks/imgui-xenon). ImGui's built-in font is compiled into the XEX. The supported native compiler is the **powerpc-xsdk-elf GCC toolchain**, not Microsoft's Visual C++ compiler.
+The root Visual Studio solution now targets the **Microsoft Xbox 360 XDK** platform directly. It is no longer a Win32 Makefile wrapper for XenosWorks xsdk.
 
-## Requirements
+## Your Windows setup
 
-- An RGH/JTAG Xbox 360 that can launch unsigned XEX files, or Xenia Canary for an initial smoke test.
-- XenosWorks xsdk source checkout and its powerpc-xsdk-elf toolchain, installed as described in [xsdk Getting Started](https://github.com/xenosworks/xsdk/blob/main/docs/GETTING_STARTED.md).
-- Build xsdk once; `make` in the xsdk checkout must produce `build/libxsdk.a`.
-- CMake 3.25+, Ninja, Git, and network access. CMake fetches the pinned ImGui backend, XenosWorks curl and Mbed TLS sources.
+The project is intended for the installation you already have:
 
-## Build on Linux (recommended)
+- Microsoft Xbox 360 XDK 2.0.21256.3
+- Visual Studio 2010 with SP1
+- XDK's Visual Studio Xbox 360 platform integration
+- The XDK installation path is normally exposed as `%XEDK%`, e.g. `C:\Program Files (x86)\Microsoft Xbox 360 SDK`
 
-From the repository root, set paths to your local xsdk checkout and cross-compiler:
+The project uses the XDK's `2010-01` platform toolset. That is the Xbox 360-specific toolset registered with the VS2010 project system.
 
-```bash
-export XSDK_ROOT="$HOME/xsdk"
-export XSDK_TOOLCHAIN="$HOME/xsdk-gcc"
-make -C "$XSDK_ROOT"
-cmake -S platform/xbox360 -B build-xbox360 -G Ninja \
-  -DCMAKE_TOOLCHAIN_FILE="$XSDK_ROOT/cmake/xsdk.cmake" \
-  -DXSDK_TOOLCHAIN="$XSDK_TOOLCHAIN" \
-  -DXSDK_ROOT="$XSDK_ROOT" \
-  -DCMAKE_BUILD_TYPE=Release
-cmake --build build-xbox360 --parallel
-```
+## Build in Visual Studio 2010
 
-Expected outputs are `build-xbox360/iptv360_xbox360.xex` and `build-xbox360/cacert.pem`. Copy the certificate beside the XEX for verified HTTPS requests. No font file is needed.
+1. Open `IPTV-360.sln` from the repository root in **Visual Studio 2010**.
+2. In the configuration selector, choose **Release**.
+3. In the platform selector, choose **Xbox 360** (not Win32).
+4. Select **Build → Build Solution** or press `Ctrl+Shift+B`.
+5. The current XDK bootstrap target is configured to produce `bin\Release\IPTV-360-XDK.xex`. The debug configuration writes to `bin\Debug\`.
 
-## Visual Studio 2010 solution
+If **Xbox 360** is missing from the platform selector, the VS2010 XDK integration is not registered correctly. Confirm the XDK's VS2010 integration is installed and that VS2010 SP1 is installed; restarting Visual Studio after installing the integration may be necessary.
 
-Open **`IPTV-360.sln`** at the repository root. It is a VS2010-compatible Makefile-project solution that invokes the CMake/Ninja build wrapper at `platform/xbox360/build-vs2010.cmd`. It is an IDE/build entry point; **VS2010's MSVC compiler does not compile the Xbox source**. The actual target is PowerPC and must be compiled by XenosWorks' `powerpc-xsdk-elf` GCC toolchain.
+## What this first XDK target currently does
 
-Before launching Visual Studio, open a command prompt and set the environment variables to real Windows-accessible installations:
+The official-XDK project currently compiles `xdk_main.cpp`, a small native Direct3D 9 bootstrap that creates the Xbox 360 graphics device, clears the screen and presents frames. It is intentionally a minimal toolchain/boot smoke test, not the complete IPTV application yet.
 
-```bat
-set XSDK_ROOT=C:\xsdk
-set XSDK_TOOLCHAIN=C:\xsdk-gcc
-```
+The existing `main.cpp` and `CMakeLists.txt` are the earlier XenosWorks implementation. They use `xsdk/*` headers and `imgui_impl_xsdk`; they are **not** included in the Microsoft XDK project because those APIs do not exist in the official SDK. The full interface, controller navigation, XNet networking, persistence and media pipeline still need to be ported to official XDK APIs.
 
-The paths above are examples. Ensure CMake 3.25+, Ninja, Git, and the cross-compiler executables are on `PATH`. Build xsdk first so `%XSDK_ROOT%\build\libxsdk.a` exists. Launch Visual Studio from that same command prompt, open `IPTV-360.sln`, select **Release | Win32**, and choose **Build Solution**. The Win32 label is required by the VS2010 Makefile-project format; the output is still a PowerPC Xbox 360 XEX.
+The portable core also currently uses C++17 constructs. VS2010's Xbox 360 compiler is an older compiler and cannot build that code unchanged. The core must be backported to the language/library features supported by the XDK compiler before it can be linked into the native project.
 
-A Windows build is only possible if the xsdk checkout, its static library, and the cross-compiler are usable from Windows. If your existing xsdk toolchain is installed only on Linux/WSL, build using the Linux commands above; VS2010 cannot directly execute a Linux compiler. Do not substitute the official Microsoft XDK compiler: this project currently targets XenosWorks xsdk APIs.
+## Output and testing
 
-The VS2010 wrapper uses the separate `build-xbox360-vs2010` directory and does not overwrite the Linux `build-xbox360` directory. Debug/Release are forwarded as CMake build types.
+The project uses title ID `0x49503630` and requests the insecure-sockets privilege for later network integration. The XEX can be copied to an RGH/JTAG console and launched from Aurora or XeXMenu once the XDK image build succeeds. The current bootstrap only clears the screen; it does not download playlists or play video.
 
-## Run
+A successful compile is not yet evidence that the full IPTV client works. This commit establishes the official XDK project structure and a minimal native graphics target. The full app port and physical-console test remain outstanding.
 
-Copy `iptv360_xbox360.xex` and `cacert.pem` into the same folder on the console, then launch the XEX from Aurora, XeXMenu or another homebrew file browser. HTTP playlist URLs do not require the certificate file; HTTPS validation uses it. xsdk writes `iptv360_xbox360.log` beside the XEX.
+## Legacy XenosWorks build
 
-- D-pad / left stick: move through the navigation.
-- A: activate the selected item.
-- B: return to the dashboard overview.
-- Back: exit to the Xbox dashboard.
-
-## Current native features and limitations
-
-- Native Xenos GPU frame loop targeting 720p with double buffering.
-- Controller navigation and TV-friendly UI screens: Overview, Sources, Live TV, Guide, Favorites and Settings.
-- HTTP/HTTPS M3U and XMLTV downloads, channel filtering/search, now/next guide and profile-scoped favorites.
-- Theme presets and custom appearance settings.
-- Manual/Automatic video-quality preference and a portable adaptive-quality policy. Actual quality switching requires a real media backend.
-- Downloads are currently synchronous and can pause the UI.
-- Actual video demuxing, decoding and audio output are **not implemented**. The native target and runtime have not yet been verified on physical hardware or Xenia.
-
-A successful build only confirms that the toolchain produced an XEX. It does not establish that the executable boots or that IPTV streams play.
+`platform/xbox360/CMakeLists.txt` is retained as a separate experimental XenosWorks xsdk build description. It is not used by `IPTV-360.sln`. Do not select its GCC toolchain when building the official XDK target.
