@@ -36,6 +36,6 @@ Record container, video profile/level, audio codec, resolution, and observed beh
 
 ## Native renderer target
 
-The first native dashboard shell is implemented in `main.cpp`, using the XenosWorks xsdk GPU/presentation APIs and the ImGui-XSDK renderer. It draws at 720p with gamepad navigation, a built-in font TrueType font, rounded panels, gradients and TV-sized controls. Build and copy instructions are in [BUILD.md](BUILD.md).
+The native dashboard in `main.cpp` uses the XenosWorks xsdk GPU/presentation APIs and ImGui-XSDK renderer at 720p. It uses ImGui's built-in font, so no font upload is needed. The Sources screen stores multiple profiles; Live TV downloads and parses M3U over HTTP/HTTPS, supports search and displays XMLTV now/next; Favorites persist per profile; Settings supports palette presets and custom appearance. Playback and the full EPG schedule grid are not implemented. Build and deployment instructions are in [BUILD.md](BUILD.md).
 
-This target is built separately from the portable desktop core. Use the XenosWorks xsdk toolchain file; do not try to compile this source with the old official XDK project templates. The shell does not yet load playlists, show programme data or play media.
+The target is built separately from the portable desktop core. Use the XenosWorks xsdk toolchain file, not the old official XDK project templates. The native target also builds XenosWorks curl and Mbed TLS.
