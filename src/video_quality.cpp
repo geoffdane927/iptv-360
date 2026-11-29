@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <sstream>
+#include <iterator>
 
 namespace iptv360 {
 namespace {
