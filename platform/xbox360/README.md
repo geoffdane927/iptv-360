@@ -38,4 +38,4 @@ Record container, video profile/level, audio codec, resolution, and observed beh
 
 The native dashboard in `main.cpp` uses the XenosWorks xsdk GPU/presentation APIs and ImGui-XSDK renderer at 720p. It uses ImGui's built-in font, so no font upload is needed. The Sources screen stores multiple profiles; Live TV downloads and parses M3U over HTTP/HTTPS, supports search and displays XMLTV now/next; Favorites persist per profile; Settings supports palette presets and custom appearance. Playback and the full EPG schedule grid are not implemented. Build and deployment instructions are in [BUILD.md](BUILD.md).
 
-The target is built separately from the portable desktop core. Use the XenosWorks xsdk toolchain file, not the old official XDK project templates. The native target also builds XenosWorks curl and Mbed TLS.
+The target is built separately from the portable desktop core. Use the XenosWorks xsdk toolchain file, not the old official XDK project templates. The native target also builds XenosWorks curl and Mbed TLS from their `xenon` branches for HTTP/HTTPS playlist and XMLTV downloads.
