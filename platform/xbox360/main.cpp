@@ -123,6 +123,9 @@ void capture_theme_surfaces() {
     g_theme.panel_r = static_cast<std::uint8_t>(panel.x * 255.0f + 0.5f);
     g_theme.panel_g = static_cast<std::uint8_t>(panel.y * 255.0f + 0.5f);
     g_theme.panel_b = static_cast<std::uint8_t>(panel.z * 255.0f + 0.5f);
+    g_custom_background[0] = bg.x; g_custom_background[1] = bg.y; g_custom_background[2] = bg.z;
+    g_custom_sidebar[0] = side.x; g_custom_sidebar[1] = side.y; g_custom_sidebar[2] = side.z;
+    g_custom_panel[0] = panel.x; g_custom_panel[1] = panel.y; g_custom_panel[2] = panel.z;
 }
 
 void load_theme() {
@@ -942,6 +945,7 @@ int main() {
     // no TTF, font folder, or companion asset needs to be copied to the console.
     xsdk_log_write("IPTV-360: using embedded ImGui default font");
     load_theme();
+    io.FontGlobalScale = g_theme.interface_scale;
     apply_style();
 
     if (!ImGui_ImplXsdk_Init()) {
