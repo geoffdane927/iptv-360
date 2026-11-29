@@ -2,7 +2,7 @@
 
 A new, controller-first IPTV client for the Xbox 360, designed to run as a native `default.xex` and to be testable in Xenia Canary.
 
-> **Project status: early development.** This repository currently establishes the portable core and development plan. It is not yet a playable IPTV client; Xbox networking, the dashboard UI, EPG ingestion, and video playback still need implementation and hardware/emulator testing.
+> **Project status: early development.** The portable M3U parser and its desktop regression tests are implemented. This is not yet a playable IPTV client; multi-server persistence, Xbox UI, networking, EPG ingestion, and video playback remain in development.
 
 ## Goals
 
@@ -28,8 +28,8 @@ A new, controller-first IPTV client for the Xbox 360, designed to run as a nativ
 
 | Milestone | Scope | Status |
 |---|---|---|
-| 0 | Repository, architecture, portable core | In progress |
-| 1 | M3U parser and automated tests | Planned |
+| 0 | Repository and portable-core foundation | Complete |
+| 1 | M3U parser and automated tests | Implemented; desktop test passed |
 | 2 | Persistent multi-server profiles | Planned |
 | 3 | Xbox 360/Xenia controller UI and navigation | Planned |
 | 4 | HTTP(S) networking and playlist refresh | Planned |
@@ -42,12 +42,18 @@ A new, controller-first IPTV client for the Xbox 360, designed to run as a nativ
 - `include/iptv360/` — portable core interfaces
 - `src/` — implementation
 - `tests/` — desktop tests
-- `platform/xbox360/` — Xbox 360-specific application, storage, input, and rendering
-- `docs/` — build notes and compatibility matrix
+- `platform/xbox360/` — Xbox 360 target integration notes and, later, platform source
+- `docs/` — development roadmap
 
-## Build status
+## Desktop core build
 
-The first implementation step is the portable C++ core. A successful desktop build does **not** imply an Xbox 360 `.xex` build. The Xbox target will be wired to the user's XDK/xsdk toolchain after the platform layer is established.
+```sh
+cmake -S . -B build -DIPTV360_BUILD_TESTS=ON
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
+
+GitHub Actions runs the same portable-core build and test sequence. A successful desktop build does **not** imply an Xbox 360 `.xex` build. The Xbox target will be wired to the selected XDK or xsdk-gcc toolchain after the platform spike is established; see [platform/xbox360/README.md](platform/xbox360/README.md).
 
 ## Legal and privacy
 
