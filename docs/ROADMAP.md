@@ -15,7 +15,7 @@
 - [x] Native multi-profile editor and playlist refresh action
 - [x] Native channel list, name search and persistent profile-scoped favorites; category filtering pending
 - [x] Native XMLTV now/next details; full schedule grid pending
-- [ ] Storage adapter for HDD/USB configuration
+- [ ] Dedicated HDD/USB storage adapter (current `game:` file paths are unverified)
 
 ## Networking and playback
 - [x] Native HTTP/HTTPS playlist and XMLTV download via XenosWorks curl/Mbed TLS (timeouts, redirects, body limits; device test pending)
@@ -41,8 +41,8 @@ The Xbox 360 is not a modern PC: memory, CPU, available TLS stacks, hardware dec
 | Multiple saved playlist URLs | Implemented in browser preview |
 | M3U/M3U8 file import and channel list | Implemented in browser preview |
 | Browser stream handoff and local MP4 playback | Implemented; browser codec/CORS limitations apply |
-| XMLTV current/next programme guide | Portable parser and now/next lookup added; native download/UI pending |
-| Native Xbox 360 dashboard renderer | Planned |
+| XMLTV current/next programme guide | Portable parser plus native fetch and now/next screens; device verification pending |
+| Native Xbox 360 dashboard renderer | Implemented in source; native build/runtime verification pending |
 | Native Xbox local MP4 playback | Requires conversion to an Xbox-supported WMV/ASF format, then XMedia2 playback integration |
 
 
@@ -60,6 +60,6 @@ The Xbox 360 is not a modern PC: memory, CPU, available TLS stacks, hardware dec
 | Favorites | Persistent per-profile favorites and screen connected |
 | Settings | Persistent theme presets, custom accent, rounding, scale and compact spacing |
 | Guide | Native full schedule grid still pending |
-| Playlist download and basic channel browser | Source implemented; device networking test pending |
-| XMLTV now/next | Source implemented; device networking test pending |
+| Playlist download and basic channel browser | HTTP/HTTPS fetch, M3U parse, search and group filter implemented; device test pending |
+| XMLTV now/next | Native fetch and now/next display implemented; device test pending |
 | Native stream playback | Not yet integrated |
