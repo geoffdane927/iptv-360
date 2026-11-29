@@ -868,6 +868,7 @@ int main() {
     // Use ImGui's compiled-in default font. The XEX is self-contained:
     // no TTF, font folder, or companion asset needs to be copied to the console.
     xsdk_log_write("IPTV-360: using embedded ImGui default font");
+    load_theme();
     apply_style();
 
     if (!ImGui_ImplXsdk_Init()) {
@@ -879,6 +880,8 @@ int main() {
     }
 
     load_profiles();
+    load_active_profile();
+    load_favorites();
     iptv360::MainMenu menu;
     iptv360::MenuAction active = iptv360::MenuAction::LiveTv;
     bool home_page = true;
