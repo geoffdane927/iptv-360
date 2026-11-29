@@ -1,17 +1,17 @@
 Microsoft Visual Studio Solution File, Format Version 11.00
 # Visual Studio 2010
-Project("{BC8A1FFA-BEE3-4634-8014-F334798102B3}") = "IPTV-360 Xbox 360", "platform\\xbox360\\IPTV-360.vcxproj", "{B9E8D0A1-70C2-4B2A-9F11-360495036030}"
+Project("{BC8A1FFA-BEE3-4634-8014-F334798102B3}") = "IPTV-360 (Microsoft XDK bootstrap)", "platform\\xbox360\\IPTV-360.vcxproj", "{B9E8D0A1-70C2-4B2A-9F11-360495036030}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
-		Debug|Win32 = Debug|Win32
-		Release|Win32 = Release|Win32
+		Debug|Xbox 360 = Debug|Xbox 360
+		Release|Xbox 360 = Release|Xbox 360
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{B9E8D0A1-70C2-4B2A-9F11-360495036030}.Debug|Win32.ActiveCfg = Debug|Win32
-		{B9E8D0A1-70C2-4B2A-9F11-360495036030}.Debug|Win32.Build.0 = Debug|Win32
-		{B9E8D0A1-70C2-4B2A-9F11-360495036030}.Release|Win32.ActiveCfg = Release|Win32
-		{B9E8D0A1-70C2-4B2A-9F11-360495036030}.Release|Win32.Build.0 = Release|Win32
+		{B9E8D0A1-70C2-4B2A-9F11-360495036030}.Debug|Xbox 360.ActiveCfg = Debug|Xbox 360
+		{B9E8D0A1-70C2-4B2A-9F11-360495036030}.Debug|Xbox 360.Build.0 = Debug|Xbox 360
+		{B9E8D0A1-70C2-4B2A-9F11-360495036030}.Release|Xbox 360.ActiveCfg = Release|Xbox 360
+		{B9E8D0A1-70C2-4B2A-9F11-360495036030}.Release|Xbox 360.Build.0 = Release|Xbox 360
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
