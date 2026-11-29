@@ -76,10 +76,17 @@ target_compile_options(iptv360_imgui PRIVATE -Wall -Wextra)
 set(IPTV360_BUILD_TESTS OFF CACHE BOOL "Do not build desktop tests in the console target" FORCE)
 add_subdirectory("${IPTV360_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/portable-core" EXCLUDE_FROM_ALL)
 
-add_executable(iptv360_xbox360 main.cpp)
+add_executable(iptv360_xbox360 main.cpp http_client.cpp)
 target_include_directories(iptv360_xbox360 PRIVATE "${XSDK_ROOT}/include")
 target_link_libraries(iptv360_xbox360 PRIVATE iptv360_core iptv360_imgui CURL::libcurl mbedtls)
 target_compile_features(iptv360_xbox360 PRIVATE cxx_std_17)
 target_compile_options(iptv360_xbox360 PRIVATE -Wall -Wextra)
 xsdk_add_xex(iptv360_xbox360 TITLE_ID 0x49503630 NAME "IPTV-360")
 # ImGui's compiled-in default font keeps the XEX self-contained.
+configure_file("${mbedtls_xenon_SOURCE_DIR}/programs/xsdk/cacert.pem" "${CMAKE_CURRENT_BINARY_DIR}/cacert.pem" COPYONLY)
+add_custom_command(TARGET iptv360_xbox360 POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_BINARY_DIR}/cacert.pem"
+        "$<TARGET_FILE_DIR:iptv360_xbox360>/cacert.pem"
+    VERBATIM
+)
