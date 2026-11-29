@@ -2,7 +2,7 @@
 
 A new, controller-first IPTV client for the Xbox 360, designed to run as a native `default.xex` and to be testable in Xenia Canary.
 
-> **Project status: early development.** The portable M3U parser, multi-server profile serialization, and desktop regression tests are implemented. The portable playback lifecycle and controller-driven main-menu model are now implemented and covered by desktop tests. This is not yet a playable IPTV client: the Xbox renderer/input adapter, network transport, XMLTV EPG, and a real Xbox decoder backend remain in development.
+> **Project status: early development.** The portable M3U parser, multi-server profile serialization, and desktop regression tests are implemented. The portable playback lifecycle and controller-driven main-menu model are now implemented and covered by desktop tests. This is not yet a playable IPTV client: the native screens are not connected to network playlist loading, XMLTV EPG, persistent profiles or a real Xbox decoder backend.
 
 ## Goals
 
@@ -80,6 +80,6 @@ The Xbox 360 native playback path is separate from browser MP4 playback. The cur
 
 ## Native Xbox 360 dashboard renderer
 
-A native Xenos GPU dashboard shell is now in `platform/xbox360/`. It uses the XenosWorks xsdk GPU/presentation APIs and the ImGui-XSDK backend for controller navigation, rounded panels, gradient surfaces and anti-aliased Roboto text. Build instructions and controls are in [`platform/xbox360/BUILD.md`](platform/xbox360/BUILD.md).
+A native Xenos GPU dashboard shell is now in `platform/xbox360/`. It uses the XenosWorks xsdk GPU/presentation APIs and the ImGui-XSDK backend for controller navigation, rounded panels and gradient surfaces. It uses ImGui's compiled-in default font, so the XEX needs no separately copied font file. Build instructions and controls are in [`platform/xbox360/BUILD.md`](platform/xbox360/BUILD.md).
 
-This is a real native source/build target, but it has not yet been compiled or launched in the user's local toolchain. The first native build should be treated as a bring-up test. The current Live TV, Guide, Sources, Favorites and Settings pages are navigation shells; data, storage and media adapters are still outstanding.
+This is a native source/build target, but it has not yet been compiled or launched with the local toolchain. The first native build should be treated as a bring-up test. Live TV, Guide, Sources, Favorites and Settings are currently navigation shells; data, storage and media adapters are still outstanding.
