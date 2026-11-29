@@ -1,4 +1,5 @@
 /build/
+/build-xbox360/
 /cmake-build-*/
 /out/
 /*.user
