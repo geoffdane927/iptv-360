@@ -9,7 +9,6 @@
 #include "xsdk/splash.h"
 
 #include <cstdint>
-#include <cstdio>
 
 namespace {
 constexpr uint32_t kBuffers = 2;
@@ -329,6 +328,7 @@ int main() {
             draw_placeholder(static_cast<float>(width), static_cast<float>(height), active);
         ImGui::End();
         ImGui::Render();
+        if (active == iptv360::MenuAction::Exit) running = false;
 
         uint32_t address = 0;
         status = xsdk_present_begin(&address, kBeginTimeoutMs);
