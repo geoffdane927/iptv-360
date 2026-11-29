@@ -65,9 +65,16 @@ void text_at(float x, float y, const char* text, ImU32 color, float size = 0.0f)
     if (size > 0.0f) ImGui::SetWindowFontScale(1.0f);
 }
 
-void draw_gradient(ImDrawList* draw, const ImVec2& min, const ImVec2& max,
-                   ImU32 top_left, ImU32 top_right, ImU32 bottom_right, ImU32 bottom_left) {
-    draw->AddRectFilledMultiColor(min, max, top_left, top_right, bottom_right, bottom_left);
+void draw_rounded_gradient(ImDrawList* draw, const ImVec2& min, const ImVec2& max,
+                           ImU32 base, ImU32 accent) {
+    const float width = max.x - min.x;
+    const float height = max.y - min.y;
+    const float radius = (width < height ? width : height) * 0.40f;
+    draw->AddRectFilled(min, max, base, 22.0f);
+    draw->AddCircleFilled(ImVec2(max.x - radius * 1.25f, min.y + height * 0.50f),
+                          radius, accent, 48);
+    draw->AddCircleFilled(ImVec2(min.x + radius * 1.25f, max.y - radius * 1.25f),
+                          radius * 0.65f, IM_COL32(65, 193, 218, 30), 36);
     draw->AddRect(min, max, IM_COL32(120, 145, 190, 55), 22.0f, 0, 1.0f);
 }
 
@@ -95,9 +102,8 @@ void draw_sidebar(iptv360::MainMenu& menu, iptv360::MenuAction& active, bool& ho
     draw->AddRectFilled(ImVec2(0, 0), ImVec2(kSidebarWidth, height), g.sidebar);
     draw->AddLine(ImVec2(kSidebarWidth - 1, 0), ImVec2(kSidebarWidth - 1, height), g.line);
 
-    draw_gradient(draw, ImVec2(24, 25), ImVec2(62, 63),
-                  IM_COL32(151, 126, 255, 255), IM_COL32(83, 192, 220, 255),
-                  IM_COL32(67, 131, 190, 255), IM_COL32(111, 91, 216, 255));
+    draw_rounded_gradient(draw, ImVec2(24, 25), ImVec2(62, 63),
+                          IM_COL32(111, 91, 216, 255), IM_COL32(83, 192, 220, 80));
     text_at(75, 31, "IPTV", g.text, 22.0f);
     text_at(125, 31, "-360", g.cyan, 22.0f);
     text_at(27, 96, "YOUR SPACE", g.muted, 10.0f);
@@ -140,9 +146,8 @@ void draw_home(float width, float height, iptv360::MenuAction& active, bool& hom
     const float hero_y = 112.0f;
     const float hero_h = 254.0f;
 
-    draw_gradient(draw, ImVec2(left, hero_y), ImVec2(width - 38.0f, hero_y + hero_h),
-                  IM_COL32(30, 34, 69, 255), IM_COL32(24, 39, 69, 255),
-                  IM_COL32(17, 54, 70, 255), IM_COL32(24, 27, 54, 255));
+    draw_rounded_gradient(draw, ImVec2(left, hero_y), ImVec2(width - 38.0f, hero_y + hero_h),
+                          IM_COL32(24, 27, 54, 255), IM_COL32(126, 102, 235, 65));
     draw->AddCircleFilled(ImVec2(width - 175, hero_y + 122), 91.0f, IM_COL32(126, 102, 235, 42));
     draw->AddCircle(ImVec2(width - 175, hero_y + 122), 112.0f, IM_COL32(161, 150, 255, 65), 0, 2.0f);
     draw->AddCircleFilled(ImVec2(width - 175, hero_y + 122), 49.0f, IM_COL32(145, 119, 246, 100));
@@ -169,8 +174,8 @@ void draw_home(float width, float height, iptv360::MenuAction& active, bool& hom
     const float gap = 15.0f;
     const float card_w = (content_width - gap * 2.0f) / 3.0f;
     const float card_y = 460.0f;
-    const char* titles[] = {"Live television", "Local videos", "Your sources"};
-    const char* details[] = {"Browse channels and streams", "Play videos from this device", "Manage saved playlist links"};
+    const char* titles[] = {"Live television", "Favorites", "Your sources"};
+    const char* details[] = {"Browse channels and streams", "Your saved favourite channels", "Manage saved playlist links"};
     const iptv360::MenuAction actions[] = {
         iptv360::MenuAction::LiveTv, iptv360::MenuAction::Favorites, iptv360::MenuAction::Servers
     };
