@@ -490,6 +490,20 @@ void draw_live_tv(float width, float height) {
     ImGui::InputTextWithHint("##channel_search", "Search channels...", g_channel_search, sizeof(g_channel_search));
     ImGui::SameLine();
     ImGui::TextColored(ImVec4(0.58f, 0.66f, 0.82f, 1.0f), "%d channels", static_cast<int>(g_channels.size()));
+    std::vector<std::string> groups(1, "All groups");
+    for (const auto& channel : g_channels) {
+        if (channel.group_title.empty()) continue;
+        bool found = false;
+        for (std::size_t i = 1; i < groups.size(); ++i)
+            if (groups[i] == channel.group_title) { found = true; break; }
+        if (!found) groups.push_back(channel.group_title);
+    }
+    if (g_group_filter >= static_cast<int>(groups.size())) g_group_filter = 0;
+    std::vector<const char*> group_labels;
+    for (const auto& group : groups) group_labels.push_back(group.c_str());
+    ImGui::SameLine();
+    ImGui::SetNextItemWidth(210.0f);
+    ImGui::Combo("##group_filter", &g_group_filter, group_labels.data(), static_cast<int>(group_labels.size()));
 
     const float list_top = 273.0f;
     const float list_bottom = height - 82.0f;
@@ -504,7 +518,7 @@ void draw_live_tv(float width, float height) {
     int visible = 0;
     for (std::size_t i = 0; i < g_channels.size(); ++i) {
         const auto& channel = g_channels[i];
-        if (g_channel_search[0] && channel.name.find(g_channel_search) == std::string::npos) continue;
+        if (g_channel_search[0] && channel.name.find(g_channel_search) == std::string::npos) continue;\n        if (g_group_filter > 0 && channel.group_title != groups[static_cast<std::size_t>(g_group_filter)]) continue;
         const std::string label = channel.name + (channel.group_title.empty() ? "" : "  [" + channel.group_title + "]");
         ImGui::PushID(static_cast<int>(i));
         if (ImGui::Selectable(label.c_str(), g_selected_channel == static_cast<int>(i),
@@ -573,7 +587,7 @@ void draw_guide(float width, float height) {
         ImGui::PushID(rows);
         ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(g.cyan), "%s", channel.name.c_str());
         ImGui::SameLine(320.0f);
-        ImGui::Text("NOW  %s", pair.now ? pair.now->title.c_str() : "—");
+        ImGui::Text("NOW  %s", pair.now ? pair.now->title.c_str() : "-");
         ImGui::SameLine(700.0f);
         ImGui::Text("NEXT  %s", pair.next ? pair.next->title.c_str() : "—");
         ImGui::Separator();
