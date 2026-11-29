@@ -21,7 +21,7 @@
 - [x] Native HTTP/HTTPS playlist and XMLTV download via XenosWorks curl/Mbed TLS (timeouts, redirects, body limits; device test pending)
 - [x] TLS 1.2 dependency path integrated via XenosWorks Mbed TLS; console certificate/runtime verification pending
 - [x] Portable playback lifecycle, URL validation, media-kind detection, state/error reporting, and backend interface
-- [ ] Stream capability probing and useful error messages
+- [x] Portable manual/automatic quality settings, persisted configuration, adaptive resolution ceiling policy and regression tests\n- [ ] Connect adaptive quality policy to measured stream throughput, buffer health and decoder frame rate\n- [ ] Stream capability probing and useful error messages
 - [ ] HLS and MPEG-TS feasibility spike on real 360 and Xenia Canary
 - [ ] Xbox/Xenia demuxer-decoder backend after codec/container tests
 
@@ -58,8 +58,8 @@ The Xbox 360 is not a modern PC: memory, CPU, available TLS stacks, hardware dec
 | Sources page | Native multi-profile add/edit/delete UI and profile serialization added; device file I/O unverified |
 | Live TV | M3U download, channel list, search and XMLTV now/next connected |
 | Favorites | Persistent per-profile favorites and screen connected |
-| Settings | Persistent theme presets, custom accent/background/sidebar/panel colors, rounding, scale and compact spacing |
+| Settings | Persistent theme presets, custom accent/background/sidebar/panel colors, rounding, scale, compact spacing, and manual/automatic video-quality controls |
 | Guide | Native full schedule grid still pending |
 | Playlist download and basic channel browser | HTTP/HTTPS fetch, M3U parse, search and group filter implemented; device test pending |
 | XMLTV now/next | Native fetch and now/next display implemented; device test pending |
-| Native stream playback | Not yet integrated |
+| Native stream playback | Not yet integrated; quality policy/UI exists but cannot change a live stream until a demuxer/decoder backend reports metrics and supports rendition switching |
