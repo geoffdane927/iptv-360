@@ -55,5 +55,6 @@ The Xbox 360 is not a modern PC: memory, CPU, available TLS stacks, hardware dec
 | UI font | ImGui compiled-in default font; no external asset needed |
 | Rounded panels, gradient hero, navigation sidebar and status bar | Implemented |
 | Xbox controller navigation and Back/B behavior | Implemented through ImGui-XSDK backend |
-| Live TV, Guide, Sources, Favorites and Settings content | Navigation shells only |
-| Device storage, M3U source management, XMLTV EPG and native playback | Not yet integrated |
+| Sources page | Native multi-profile add/edit/delete UI and profile serialization added; device file I/O unverified |
+| Live TV, Guide, Favorites and Settings content | Navigation shells only |
+| Playlist download, channel browser, XMLTV EPG and native playback | Not yet integrated |
