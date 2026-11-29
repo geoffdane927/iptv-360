@@ -33,7 +33,7 @@ set(IMGUI_DIR "${imgui_xenon_SOURCE_DIR}")
 # curl fork supplies an xsdk-specific Mbed TLS configuration.
 FetchContent_Declare(mbedtls_xenon
     GIT_REPOSITORY https://github.com/xenosworks/mbedtls-xenon.git
-    GIT_TAG main
+    GIT_TAG xenon
     GIT_SHALLOW FALSE
 )
 FetchContent_GetProperties(mbedtls_xenon)
