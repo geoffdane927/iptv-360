@@ -10,6 +10,7 @@ static D3DDevice* g_device = NULL;
 static int g_page = 0;
 static int g_selected = 0;
 static WORD g_previousButtons = 0;
+static UiVertex* g_unusedVertexDeclarationWorkaround = NULL;
 
 struct UiVertex
 {
@@ -20,7 +21,7 @@ struct UiVertex
 static const int SCREEN_W = 1280;
 static const int SCREEN_H = 720;
 
-static const unsigned char g_font[36][7] =
+static const unsigned char g_font[40][7] =
 {
     {14,17,17,31,17,17,17}, {30,17,17,30,17,17,30}, {14,17,16,16,16,17,14},
     {30,17,17,17,17,17,30}, {31,16,16,30,16,16,31}, {31,16,16,30,16,16,16},
@@ -42,22 +43,34 @@ static int GlyphIndex(char c)
 {
     if (c >= 'A' && c <= 'Z') return c - 'A';
     if (c >= '0' && c <= '9') return 26 + c - '0';
-    if (c == '-') return 37;
-    return 38;
+    if (c == '-') return 38;
+    return 39;
+}
+
+static UiVertex g_vertices[24576];
+static int g_vertexCount = 0;
+
+static void FlushRects()
+{
+    if (g_vertexCount == 0) return;
+    g_device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, g_vertexCount / 3,
+        g_vertices, sizeof(UiVertex));
+    g_vertexCount = 0;
 }
 
 static void DrawRect(float x, float y, float w, float h, D3DCOLOR color)
 {
-    UiVertex v[6];
+    if (g_vertexCount + 6 > 24576) FlushRects();
     const float x2 = x + w;
     const float y2 = y + h;
+    UiVertex* v = &g_vertices[g_vertexCount];
     v[0].x=x;  v[0].y=y;  v[0].z=0; v[0].rhw=1; v[0].color=color;
     v[1].x=x2; v[1].y=y;  v[1].z=0; v[1].rhw=1; v[1].color=color;
     v[2].x=x2; v[2].y=y2;v[2].z=0; v[2].rhw=1; v[2].color=color;
     v[3].x=x;  v[3].y=y;  v[3].z=0; v[3].rhw=1; v[3].color=color;
     v[4].x=x2; v[4].y=y2;v[4].z=0; v[4].rhw=1; v[4].color=color;
     v[5].x=x;  v[5].y=y2;v[5].z=0; v[5].rhw=1; v[5].color=color;
-    g_device->DrawPrimitiveUP(D3DPT_TRIANGLELIST, 2, v, sizeof(UiVertex));
+    g_vertexCount += 6;
 }
 
 static void DrawText(int x, int y, const char* text, int scale, D3DCOLOR color)
@@ -248,7 +261,9 @@ void __cdecl main()
         g_device->Clear(0, NULL, D3DCLEAR_TARGET,
             D3DCOLOR_ARGB(255, 9, 14, 26), 1.0f, 0);
         g_device->BeginScene();
+        g_vertexCount = 0;
         DrawInterface();
+        FlushRects();
         g_device->EndScene();
         g_device->Present(NULL, NULL, NULL, NULL);
     }
