@@ -31,3 +31,16 @@ Every portable parser/data feature gets desktop tests. Platform features need se
 ## Important technical risk
 
 The Xbox 360 is not a modern PC: memory, CPU, available TLS stacks, hardware decode paths, and supported codecs constrain what can play. M3U parsing is straightforward; arbitrary HLS streams and modern H.264/AAC profiles are not guaranteed. The app should distinguish playlist support from actual stream playback support instead of claiming all URLs will work.
+
+
+## Dashboard and local video milestone
+
+| Area | Status |
+|---|---|
+| Responsive modern dashboard UI | Implemented in desktop/browser preview |
+| Multiple saved playlist URLs | Implemented in browser preview |
+| M3U/M3U8 file import and channel list | Implemented in browser preview |
+| Browser stream handoff and local MP4 playback | Implemented; browser codec/CORS limitations apply |
+| XMLTV current/next programme guide | Planned |
+| Native Xbox 360 dashboard renderer | Planned |
+| Native Xbox local MP4 playback | Requires conversion to an Xbox-supported WMV/ASF format, then XMedia2 playback integration |
