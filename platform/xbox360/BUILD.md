@@ -22,7 +22,7 @@ cmake -S platform/xbox360 -B build-xbox360 -G Ninja \
 cmake --build build-xbox360
 ```
 
-The output is `build-xbox360/iptv360_xbox360.xex`. The build also places `Roboto-Medium.ttf` beside the executable; keep that font file beside the XEX when copying it to the console. The dependency is pinned to ImGui backend commit `66f7e0330c9ad5bf252592f0b2c7c462becd1690` so a future upstream change cannot silently alter the renderer.
+The output is `build-xbox360/iptv360_xbox360.xex`. Copy only this XEX to the console; there are no companion font assets. The dependency is pinned to ImGui backend commit `66f7e0330c9ad5bf252592f0b2c7c462becd1690` so a future upstream change cannot silently alter the renderer.
 
 ## Run
 
