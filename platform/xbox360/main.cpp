@@ -3,6 +3,7 @@
 
 #include "http_client.hpp"
 #include "iptv360/main_menu.hpp"
+#include "iptv360/favorites.hpp"
 #include "iptv360/m3u.hpp"
 #include "iptv360/server_profiles.hpp"
 #include "iptv360/theme.hpp"
@@ -138,6 +139,42 @@ bool save_theme() {
 }
 
 std::string g_active_profile_id;
+std::vector<iptv360::Favorite> g_favorites;
+const char* kFavoritesFile = "game:\\iptv360-favorites.txt";
+
+void load_favorites() {
+    std::ifstream file(kFavoritesFile, std::ios::binary);
+    if (file) {
+        const std::string data((std::istreambuf_iterator<char>(file)),
+                               std::istreambuf_iterator<char>());
+        g_favorites = iptv360::parse_favorites(data);
+    }
+}
+
+void save_favorites() {
+    std::ofstream file(kFavoritesFile, std::ios::binary | std::ios::trunc);
+    if (file) file << iptv360::serialize_favorites(g_favorites);
+}
+
+bool channel_is_favorite(const iptv360::Channel& channel) {
+    for (const auto& favorite : g_favorites)
+        if (favorite.profile_id == g_active_profile_id && favorite.channel_url == channel.url)
+            return true;
+    return false;
+}
+
+void toggle_channel_favorite(const iptv360::Channel& channel) {
+    for (auto it = g_favorites.begin(); it != g_favorites.end(); ++it) {
+        if (it->profile_id == g_active_profile_id && it->channel_url == channel.url) {
+            g_favorites.erase(it);
+            save_favorites();
+            return;
+        }
+    }
+    g_favorites.push_back({g_active_profile_id, channel.url, channel.name});
+    save_favorites();
+}
+
 std::vector<iptv360::Channel> g_channels;
 iptv360::EpgDocument g_epg;
 int g_selected_channel = -1;
@@ -501,6 +538,9 @@ void draw_live_tv(float width, float height) {
         ImGui::SetCursorPos(ImVec2(left + 530.0f, list_top + 275.0f));
         ImGui::TextWrapped("NEXT: %s", now_next.next ? now_next.next->title.c_str() : "No upcoming programme data");
         ImGui::SetCursorPos(ImVec2(left + 530.0f, list_bottom - 88.0f));
+        if (ImGui::Button(channel_is_favorite(channel) ? "Remove favorite" : "Add favorite", ImVec2(170, 38)))
+            toggle_channel_favorite(channel);
+        ImGui::SetCursorPos(ImVec2(left + 530.0f, list_bottom - 42.0f));
         ImGui::TextColored(ImVec4(1.0f, 0.76f, 0.43f, 1.0f), "Playback is not connected yet.");
     } else {
         ImGui::TextWrapped("Select a channel to see its details and XMLTV programme information.");
@@ -508,6 +548,45 @@ void draw_live_tv(float width, float height) {
 
     ImGui::SetCursorPos(ImVec2(left, height - 55.0f));
     ImGui::TextColored(ImVec4(0.38f, 0.85f, 0.70f, 1.0f), "%s", g_channel_status.c_str());
+}
+
+void draw_favorites(float width, float height, iptv360::MenuAction& active, bool& home_page) {
+    const float left = kSidebarWidth + 38.0f;
+    text_at(left, 113, "Your favorites", g.text, 29.0f);
+    text_at(left, 153, "Saved channels across all your playlist sources.", g.muted, 12.0f);
+    const float top = 198.0f;
+    ImDrawList* draw = ImGui::GetWindowDrawList();
+    draw->AddRectFilled(ImVec2(left, top), ImVec2(width - 34.0f, height - 34.0f), g.panel, g_theme.corner_rounding);
+    draw->AddRect(ImVec2(left, top), ImVec2(width - 34.0f, height - 34.0f), g.line, g_theme.corner_rounding);
+    ImGui::SetCursorPos(ImVec2(left + 22.0f, top + 20.0f));
+    if (g_favorites.empty()) {
+        ImGui::TextWrapped("No favorites yet. Open Live TV, select a channel and choose Add favorite.");
+        return;
+    }
+    ImGui::BeginChild("##favorite_list", ImVec2(width - left - 90.0f, height - top - 90.0f), false);
+    for (std::size_t i = 0; i < g_favorites.size(); ++i) {
+        const auto& favorite = g_favorites[i];
+        std::string source_name = "Unknown source";
+        for (const auto& profile : g_profiles)
+            if (profile.id == favorite.profile_id) { source_name = profile.name; break; }
+        ImGui::PushID(static_cast<int>(i));
+        const std::string label = favorite.channel_name + "   -   " + source_name;
+        if (ImGui::Selectable(label.c_str(), false, 0, ImVec2(0, 44))) {
+            g_active_profile_id = favorite.profile_id;
+            save_active_profile();
+            refresh_active_playlist();
+            g_selected_channel = -1;
+            for (std::size_t c = 0; c < g_channels.size(); ++c)
+                if (g_channels[c].url == favorite.channel_url) {
+                    g_selected_channel = static_cast<int>(c);
+                    break;
+                }
+            active = iptv360::MenuAction::LiveTv;
+            home_page = false;
+        }
+        ImGui::PopID();
+    }
+    ImGui::EndChild();
 }
 
 void draw_placeholder(float width, float height, iptv360::MenuAction action) {
