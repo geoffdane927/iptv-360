@@ -135,7 +135,6 @@
   }
   function playLocalVideo(item) {
     const video = $("live-video"); video.pause();
-    if (activeVideoUrl) URL.revokeObjectURL(activeVideoUrl);
     activeVideoUrl = item.url; video.src = item.url; video.classList.add("visible");
     $("live-frame").querySelector(".video-placeholder").style.display = "none";
     $("live-title").textContent = item.name; $("live-subtitle").textContent = "Local video · " + formatBytes(item.file.size);
