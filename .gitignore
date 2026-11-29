@@ -1,0 +1,9 @@
+/build/
+/cmake-build-*/
+/out/
+/*.user
+*.suo
+*.log
+# Never commit local provider credentials or test playlists.
+local-playlists/
+iptv360-config.local
