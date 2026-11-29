@@ -750,6 +750,7 @@ void draw_settings(float width, float height) {
     ImGui::TextColored(ImVec4(0.38f, 0.85f, 0.70f, 1.0f), "%s", g_theme_status.c_str());
 
     // Refresh style values live as the user changes appearance controls.
+    ImGui::GetIO().FontGlobalScale = g_theme.interface_scale;
     ImGuiStyle& style = ImGui::GetStyle();
     style.FrameRounding = g_theme.corner_rounding;
     style.ChildRounding = g_theme.corner_rounding;
