@@ -5,6 +5,7 @@
 #include <xtl.h>
 #include <d3d9.h>
 #include <d3dx9.h>
+#include <string.h>
 
 static LPDIRECT3D9 g_d3d = NULL;
 static D3DDevice* g_device = NULL;
@@ -67,12 +68,12 @@ static void DrawRect(float x, float y, float w, float h, D3DCOLOR color)
     const float x2 = x + w;
     const float y2 = y + h;
     UiVertex* v = &g_vertices[g_vertexCount];
-    v[0].x=x;  v[0].y=y;  v[0].z=0; v[0].rhw=1; v[0].color=color;
-    v[1].x=x2; v[1].y=y;  v[1].z=0; v[1].rhw=1; v[1].color=color;
-    v[2].x=x2; v[2].y=y2;v[2].z=0; v[2].rhw=1; v[2].color=color;
-    v[3].x=x;  v[3].y=y;  v[3].z=0; v[3].rhw=1; v[3].color=color;
-    v[4].x=x2; v[4].y=y2;v[4].z=0; v[4].rhw=1; v[4].color=color;
-    v[5].x=x;  v[5].y=y2;v[5].z=0; v[5].rhw=1; v[5].color=color;
+    v[0].x=x * (2.0f / SCREEN_W) - 1.0f;  v[0].y=1.0f - y * (2.0f / SCREEN_H);  v[0].z=0; v[0].rhw=1; v[0].color=color;
+    v[1].x=x2 * (2.0f / SCREEN_W) - 1.0f; v[1].y=1.0f - y * (2.0f / SCREEN_H);  v[1].z=0; v[1].rhw=1; v[1].color=color;
+    v[2].x=x2 * (2.0f / SCREEN_W) - 1.0f; v[2].y=1.0f - y2 * (2.0f / SCREEN_H); v[2].z=0; v[2].rhw=1; v[2].color=color;
+    v[3].x=x * (2.0f / SCREEN_W) - 1.0f;  v[3].y=1.0f - y * (2.0f / SCREEN_H);  v[3].z=0; v[3].rhw=1; v[3].color=color;
+    v[4].x=x2 * (2.0f / SCREEN_W) - 1.0f; v[4].y=1.0f - y2 * (2.0f / SCREEN_H); v[4].z=0; v[4].rhw=1; v[4].color=color;
+    v[5].x=x * (2.0f / SCREEN_W) - 1.0f;  v[5].y=1.0f - y2 * (2.0f / SCREEN_H); v[5].z=0; v[5].rhw=1; v[5].color=color;
     g_vertexCount += 6;
 }
 
