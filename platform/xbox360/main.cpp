@@ -107,18 +107,23 @@ void draw_sidebar(iptv360::MainMenu& menu, iptv360::MenuAction& active, bool& ho
     text_at(75, 31, "IPTV", g.text, 22.0f);
     text_at(125, 31, "-360", g.cyan, 22.0f);
     text_at(27, 96, "YOUR SPACE", g.muted, 10.0f);
+    if (action_button("HOME   Overview", ImVec2(22, 119), ImVec2(184, 46), home_page)) {
+        home_page = true;
+        active = iptv360::MenuAction::LiveTv;
+    }
+    if (home_page) ImGui::SetItemDefaultFocus();
 
     const auto& items = menu.items();
     const char* labels[] = {"TV     Live TV", "EPG    TV Guide", "URL    Sources",
                             "FAV    Favorites", "SET    Settings", "OUT    Exit"};
     for (std::size_t i = 0; i < items.size(); ++i) {
-        const float y = 119.0f + static_cast<float>(i) * 56.0f;
+        const float y = 173.0f + static_cast<float>(i) * 52.0f;
         const bool selected = items[i].action == active;
-        if (action_button(labels[i], ImVec2(22, y), ImVec2(184, 48), selected)) {
+        if (action_button(labels[i], ImVec2(22, y), ImVec2(184, 46), selected)) {
             active = items[i].action;
             home_page = false;
         }
-        if (i == 0) ImGui::SetItemDefaultFocus();
+        if (i == 0 && !home_page) ImGui::SetItemDefaultFocus();
     }
 
     const float card_y = height - 83.0f;
