@@ -9,7 +9,7 @@
 namespace {
 void require(bool condition, const char* message) {
     if (!condition) {
-        std::cerr << "FAIL: " << message << '\\n';
+        std::cerr << "FAIL: " << message << '\n';
         std::exit(1);
     }
 }
@@ -17,12 +17,12 @@ void require(bool condition, const char* message) {
 
 int main() {
     const std::string sample =
-        "\\xEF\\xBB\\xBF#EXTM3U\\r\\n"
-        "#EXTINF:-1 tvg-id=\\"news.ca\\" tvg-name=\\"News HD\\" "
-        "tvg-logo=\\"https://example.test/logo.png\\" group-title=\\"News\\",News HD\\r\\n"
-        "https://example.test/live/news.m3u8\\r\\n"
-        "#EXTINF:-1 group-title=\\"Movies\\",Movie Channel\\n"
-        "http://example.test/movie.ts\\n";
+        "\xEF\xBB\xBF#EXTM3U\r\n"
+        "#EXTINF:-1 tvg-id=\"news.ca\" tvg-name=\"News HD\" "
+        "tvg-logo=\"https://example.test/logo.png\" group-title=\"News\",News HD\r\n"
+        "https://example.test/live/news.m3u8\r\n"
+        "#EXTINF:-1 group-title=\"Movies\",Movie Channel\n"
+        "http://example.test/movie.ts\n";
 
     const auto playlist = iptv360::parse_m3u(sample);
     require(playlist.channels.size() == 2, "two channels parsed");
@@ -34,11 +34,11 @@ int main() {
     require(playlist.channels[1].name == "Movie Channel", "second display name parsed");
     require(playlist.channels[1].url == "http://example.test/movie.ts", "second URL parsed");
 
-    const auto incomplete = iptv360::parse_m3u("#EXTM3U\\n#EXTINF:-1,No URL\\n");
+    const auto incomplete = iptv360::parse_m3u("#EXTM3U\n#EXTINF:-1,No URL\n");
     require(incomplete.channels.empty(), "incomplete entry not emitted");
     require(!incomplete.warnings.empty(), "incomplete entry warning emitted");
 
-    const auto missing_header = iptv360::parse_m3u("#EXTINF:-1,Plain\\nhttps://example.test/a\\n");
+    const auto missing_header = iptv360::parse_m3u("#EXTINF:-1,Plain\nhttps://example.test/a\n");
     require(missing_header.channels.size() == 1, "best-effort parsing works without header");
     require(!missing_header.warnings.empty(), "missing header warning emitted");
 
@@ -53,10 +53,10 @@ int main() {
     require(loaded.profiles[1].name == profiles[1].name, "UTF-8 profile name round-trips");
     require(loaded.profiles[1].epg_url.empty(), "optional EPG URL round-trips");
 
-    const auto malformed = iptv360::parse_profiles("IPTV360-PROFILES\\t1\\nP\\tbad%Q0\\tName\\turl\\tepg\\n");
+    const auto malformed = iptv360::parse_profiles("IPTV360-PROFILES\t1\nP\tbad%Q0\tName\turl\tepg\n");
     require(malformed.profiles.empty(), "invalid encoded row skipped");
     require(!malformed.warnings.empty(), "invalid encoded row warns");
 
-    std::cout << "All IPTV-360 core tests passed.\\n";
+    std::cout << "All IPTV-360 core tests passed.\n";
     return 0;
 }
