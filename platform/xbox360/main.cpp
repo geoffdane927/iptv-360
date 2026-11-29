@@ -2,6 +2,7 @@
 #include "imgui_impl_xsdk.h"
 
 #include "iptv360/main_menu.hpp"
+#include "iptv360/server_profiles.hpp"
 #include "xsdk/gpu.h"
 #include "xsdk/kernel.h"
 #include "xsdk/log.h"
@@ -9,6 +10,13 @@
 #include "xsdk/splash.h"
 
 #include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <fstream>
+#include <iterator>
+#include <sstream>
+#include <string>
+#include <vector>
 
 namespace {
 constexpr uint32_t kBuffers = 2;
@@ -30,6 +38,61 @@ struct Palette {
     ImU32 green = IM_COL32(89, 218, 166, 255);
 };
 Palette g;
+
+std::vector<iptv360::ServerProfile> g_profiles;
+char g_profile_name[128] = {};
+char g_playlist_url[768] = {};
+char g_epg_url[768] = {};
+int g_selected_profile = -1;
+std::string g_profile_status = "Profiles are stored on the console.";
+bool g_profiles_loaded = false;
+const char* kProfileFile = "game:\\iptv360-profiles.txt";
+
+void load_profiles() {
+    std::ifstream file(kProfileFile, std::ios::binary);
+    if (file) {
+        const std::string data((std::istreambuf_iterator<char>(file)),
+                               std::istreambuf_iterator<char>());
+        auto parsed = iptv360::parse_profiles(data);
+        g_profiles = std::move(parsed.profiles);
+        if (!parsed.warnings.empty())
+            g_profile_status = parsed.warnings.front().c_str();
+    }
+    g_profiles_loaded = true;
+}
+
+bool save_profiles() {
+    const std::string data = iptv360::serialize_profiles(g_profiles);
+    std::ofstream file(kProfileFile, std::ios::binary | std::ios::trunc);
+    if (!file) {
+        g_profile_status = "Could not write game:\\iptv360-profiles.txt";
+        return false;
+    }
+    file.write(data.data(), static_cast<std::streamsize>(data.size()));
+    file.flush();
+    if (!file.good()) {
+        g_profile_status = "Profile save failed.";
+        return false;
+    }
+    g_profile_status = "Saved on this console.";
+    return true;
+}
+
+void copy_to_field(char* destination, std::size_t capacity, const std::string& value) {
+    if (capacity == 0) return;
+    std::snprintf(destination, capacity, "%s", value.c_str());
+}
+
+std::string make_profile_id() {
+    unsigned int suffix = static_cast<unsigned int>(g_profiles.size() + 1);
+    for (;;) {
+        const std::string candidate = "profile-" + std::to_string(suffix++);
+        bool exists = false;
+        for (const auto& profile : g_profiles)
+            if (profile.id == candidate) { exists = true; break; }
+        if (!exists) return candidate;
+    }
+}
 
 const char* page_title(iptv360::MenuAction action) {
     switch (action) {
@@ -224,6 +287,93 @@ void draw_placeholder(float width, float height, iptv360::MenuAction action) {
     text_at(left + 35, top + 145, "Navigation and layout are native. Channel data, guide data and device storage are connected in later milestones.", g.muted, 11.0f);
 }
 
+void draw_sources(float width, float height) {
+    const float left = kSidebarWidth + 38.0f;
+    text_at(left, 113, "Your sources", g.text, 29.0f);
+    text_at(left, 153, "Save more than one playlist connection on this console.", g.muted, 12.0f);
+
+    const float panel_top = 198.0f;
+    ImDrawList* draw = ImGui::GetWindowDrawList();
+    draw->AddRectFilled(ImVec2(left, panel_top), ImVec2(width - 34.0f, height - 30.0f), g.panel, 17.0f);
+    draw->AddRect(ImVec2(left, panel_top), ImVec2(width - 34.0f, height - 30.0f), g.line, 17.0f);
+
+    ImGui::SetCursorPos(ImVec2(left + 24.0f, panel_top + 22.0f));
+    ImGui::PushItemWidth(570.0f);
+    ImGui::TextColored(ImVec4(0.58f, 0.66f, 0.82f, 1.0f), "PROFILE NAME");
+    ImGui::SetNextItemWidth(570.0f);
+    ImGui::InputText("##profile_name", g_profile_name, sizeof(g_profile_name));
+    ImGui::TextColored(ImVec4(0.58f, 0.66f, 0.82f, 1.0f), "M3U / M3U8 PLAYLIST URL");
+    ImGui::SetNextItemWidth(570.0f);
+    ImGui::InputText("##playlist_url", g_playlist_url, sizeof(g_playlist_url));
+    ImGui::TextColored(ImVec4(0.58f, 0.66f, 0.82f, 1.0f), "XMLTV EPG URL (OPTIONAL)");
+    ImGui::SetNextItemWidth(570.0f);
+    ImGui::InputText("##epg_url", g_epg_url, sizeof(g_epg_url));
+
+    if (ImGui::Button(g_selected_profile >= 0 ? "Save changes" : "Add source", ImVec2(150, 40))) {
+        const std::string name(g_profile_name);
+        const std::string url(g_playlist_url);
+        if (name.empty() || url.empty()) {
+            g_profile_status = "Enter a profile name and playlist URL.";
+        } else if (url.rfind("http://", 0) != 0 && url.rfind("https://", 0) != 0) {
+            g_profile_status = "Playlist URL must start with http:// or https://.";
+        } else if (g_selected_profile >= 0 && static_cast<std::size_t>(g_selected_profile) < g_profiles.size()) {
+            auto& profile = g_profiles[static_cast<std::size_t>(g_selected_profile)];
+            profile.name = name;
+            profile.playlist_url = url;
+            profile.epg_url = g_epg_url;
+            save_profiles();
+        } else {
+            g_profiles.push_back({make_profile_id(), name, url, g_epg_url});
+            g_selected_profile = static_cast<int>(g_profiles.size() - 1);
+            save_profiles();
+        }
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("New / clear", ImVec2(120, 40))) {
+        g_selected_profile = -1;
+        g_profile_name[0] = 0;
+        g_playlist_url[0] = 0;
+        g_epg_url[0] = 0;
+        g_profile_status = "Enter details for a new source.";
+    }
+    ImGui::SameLine();
+    if (g_selected_profile >= 0 && ImGui::Button("Delete source", ImVec2(130, 40))) {
+        g_profiles.erase(g_profiles.begin() + g_selected_profile);
+        g_selected_profile = -1;
+        g_profile_name[0] = 0;
+        g_playlist_url[0] = 0;
+        g_epg_url[0] = 0;
+        save_profiles();
+    }
+    ImGui::PopItemWidth();
+
+    ImGui::SetCursorPos(ImVec2(left + 24.0f, panel_top + 250.0f));
+    ImGui::TextColored(ImVec4(0.36f, 0.84f, 0.70f, 1.0f), "%s", g_profile_status.c_str());
+    ImGui::SetCursorPos(ImVec2(left + 625.0f, panel_top + 22.0f));
+    ImGui::TextColored(ImVec4(0.58f, 0.66f, 0.82f, 1.0f), "SAVED SOURCES");
+    ImGui::SetCursorPos(ImVec2(left + 625.0f, panel_top + 50.0f));
+    ImGui::BeginChild("##saved_sources", ImVec2(width - left - 690.0f, height - panel_top - 105.0f), true);
+    if (g_profiles.empty()) {
+        ImGui::TextWrapped("No saved sources yet. Add a playlist URL on the left.");
+    } else {
+        for (std::size_t i = 0; i < g_profiles.size(); ++i) {
+            const auto& profile = g_profiles[i];
+            ImGui::PushID(static_cast<int>(i));
+            if (ImGui::Selectable(profile.name.c_str(), g_selected_profile == static_cast<int>(i),
+                                  ImGuiSelectableFlags_AllowDoubleClick, ImVec2(0, 42))) {
+                g_selected_profile = static_cast<int>(i);
+                copy_to_field(g_profile_name, sizeof(g_profile_name), profile.name);
+                copy_to_field(g_playlist_url, sizeof(g_playlist_url), profile.playlist_url);
+                copy_to_field(g_epg_url, sizeof(g_epg_url), profile.epg_url);
+            }
+            ImGui::PopID();
+        }
+    }
+    ImGui::EndChild();
+    ImGui::SetCursorPos(ImVec2(left + 625.0f, height - 66.0f));
+    ImGui::TextWrapped("Profiles save locally. Playlist downloading and playback are not connected in this build yet.");
+}
+
 void apply_style() {
     ImGuiStyle& style = ImGui::GetStyle();
     style.FontSizeBase = 20.0f;
@@ -285,6 +435,7 @@ int main() {
         return 1;
     }
 
+    load_profiles();
     iptv360::MainMenu menu;
     iptv360::MenuAction active = iptv360::MenuAction::LiveTv;
     bool home_page = true;
@@ -316,10 +467,13 @@ int main() {
                                       IM_COL32(10, 20, 34, 255), g.background);
         draw_sidebar(menu, active, home_page, static_cast<float>(height));
         draw_topbar(static_cast<float>(width));
-        if (home_page)
+        if (home_page) {
             draw_home(static_cast<float>(width), static_cast<float>(height), active, home_page);
-        else
+        } else if (active == iptv360::MenuAction::Servers) {
+            draw_sources(static_cast<float>(width), static_cast<float>(height));
+        } else {
             draw_placeholder(static_cast<float>(width), static_cast<float>(height), active);
+        }
         ImGui::End();
         ImGui::Render();
         if (active == iptv360::MenuAction::Exit) running = false;
