@@ -37,8 +37,7 @@ Copy `iptv360_xbox360.xex` into a folder on the console, then launch it from Aur
 
 - Native Xenos GPU frame loop at 720p, with vblank-paced double buffering.
 - Gamepad navigation, focus highlighting, and large TV-friendly targets.
-- Gamepad navigation, focus highlighting, and large TV-friendly targets.
 - A modern dark theme with gradient hero panel, rounded cards, sidebar and status bar.
 - Overview plus Live TV, Guide, Sources, Favorites and Settings navigation destinations.
 
-This is a native dashboard shell, not a completed IPTV application yet. The source manager, M3U loading, current-programme EPG, persistent device profiles and stream playback still need to be connected to the existing portable core and platform services. Direct MP4 decoding is not claimed. This change has not yet been built with the user's local cross-toolchain or launched in Xenia / on a console; do that next and inspect the XEX log if it fails.
+The Sources page now has a native multi-profile editor for named M3U/EPG URLs, with add, edit, delete and local serialization to `game:\\iptv360-profiles.txt`. This profile storage path still needs a read/write check on Xenia and hardware. Playlist downloading, channel browsing, XMLTV now/next, favorites and stream playback are not yet connected. Direct MP4 decoding is not claimed. This change has not yet been built with the local cross-toolchain or launched in Xenia / on a console; inspect the XEX log after the first native build.
