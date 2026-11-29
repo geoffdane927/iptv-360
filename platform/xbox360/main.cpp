@@ -370,11 +370,15 @@ void draw_rounded_gradient(ImDrawList* draw, const ImVec2& min, const ImVec2& ma
 }
 
 bool action_button(const char* label, const ImVec2& pos, const ImVec2& size,
-                   bool selected, ImU32 accent = IM_COL32(151, 126, 255, 255)) {
+                   bool selected, ImU32 accent = 0) {
+    if (accent == 0) accent = g.purple;
+    ImVec4 selected_bg = ImGui::ColorConvertU32ToFloat4(accent); selected_bg.w = selected ? 0.34f : 0.0f;
+    ImVec4 hover_bg = ImGui::ColorConvertU32ToFloat4(accent); hover_bg.w = 0.14f;
+    ImVec4 active_bg = ImGui::ColorConvertU32ToFloat4(accent); active_bg.w = 0.28f;
     ImGui::SetCursorPos(pos);
-    ImGui::PushStyleColor(ImGuiCol_Button, selected ? IM_COL32(105, 87, 205, 105) : IM_COL32(255, 255, 255, 0));
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(255, 255, 255, 18));
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(151, 126, 255, 45));
+    ImGui::PushStyleColor(ImGuiCol_Button, selected_bg);
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, hover_bg);
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, active_bg);
     ImGui::PushStyleColor(ImGuiCol_Text, selected ? g.text : g.muted);
     ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 12.0f);
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(15.0f, 13.0f));
@@ -453,13 +457,13 @@ void draw_home(float width, float height, iptv360::MenuAction& active, bool& hom
 
     text_at(left + 30, hero_y + 29, "YOUR ENTERTAINMENT, IN ONE PLACE", g.cyan, 10.0f);
     text_at(left + 30, hero_y + 66, "Make yourself", g.text, 31.0f);
-    text_at(left + 30, hero_y + 104, "at home.", IM_COL32(178, 163, 255, 255), 36.0f);
+    text_at(left + 30, hero_y + 104, "at home.", g.purple, 36.0f);
     text_at(left + 30, hero_y + 155, "Your channels, your collection, your screen.", g.muted, 13.0f);
 
     ImGui::SetCursorPos(ImVec2(left + 30, hero_y + 194));
-    ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(127, 105, 231, 255));
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(148, 128, 248, 255));
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(101, 85, 207, 255));
+    ImGui::PushStyleColor(ImGuiCol_Button, g.purple);
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, g.cyan);
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, g.purple);
     ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 10.0f);
     if (ImGui::Button("Explore Live TV  >", ImVec2(166, 39))) { active = iptv360::MenuAction::LiveTv; home_page = false; }
     ImGui::PopStyleVar();
