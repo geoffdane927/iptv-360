@@ -1,6 +1,6 @@
 # Native Xbox 360 dashboard
 
-The native dashboard uses [XenosWorks xsdk](https://github.com/xenosworks/xsdk) for the console's Xenos GPU, 720p presentation and controller input, plus [imgui-xenon](https://github.com/xenosworks/imgui-xenon) for anti-aliased font rendering, rounded widgets, gradients and gamepad navigation. No Microsoft XDK headers or binaries are required.
+The native dashboard uses [XenosWorks xsdk](https://github.com/xenosworks/xsdk) for the console's Xenos GPU, 720p presentation and controller input, plus [imgui-xenon](https://github.com/xenosworks/imgui-xenon) for widgets, gradients and gamepad navigation. It uses ImGui's compiled-in default font, so the XEX is self-contained and no separate font file is needed. No Microsoft XDK headers or binaries are required.
 
 ## Requirements
 
