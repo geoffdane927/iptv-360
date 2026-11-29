@@ -2,7 +2,7 @@
 
 A new, controller-first IPTV client for the Xbox 360, designed to run as a native `default.xex` and to be testable in Xenia Canary.
 
-> **Project status: early development.** The portable M3U parser, multi-server profile serialization, and desktop regression tests are implemented. The portable playback lifecycle and controller-driven main-menu model are now implemented and covered by desktop tests. This is not yet a playable IPTV client: the native screens are not connected to network playlist loading, XMLTV EPG, persistent profiles or a real Xbox decoder backend.
+> **Project status: early development.** The portable M3U parser, multi-server profile serialization, XMLTV programme parser/now-next lookup, and desktop regression tests are implemented. The portable playback lifecycle and controller-driven main-menu model are now implemented and covered by desktop tests. This is not yet a playable IPTV client: the native screens are not connected to network playlist loading, XMLTV EPG, persistent profiles or a real Xbox decoder backend.
 
 ## Goals
 
@@ -33,7 +33,7 @@ A new, controller-first IPTV client for the Xbox 360, designed to run as a nativ
 | 2 | Multi-server profile data format and validation | Implemented; device storage adapter pending |
 | 3 | Portable main-menu model and navigation | Implemented; Xbox rendering/input pending |
 | 4 | HTTP(S) networking and playlist refresh | Planned |
-| 5 | XMLTV EPG and “On now / Next” | Planned |
+| 5 | XMLTV EPG and “On now / Next” | Portable parser and lookup implemented; native download/UI pending |
 | 6 | Portable playback engine lifecycle | Implemented; platform decoder/backend pending |
 | 7 | Real-console and Xenia Canary test pass | Planned |
 
