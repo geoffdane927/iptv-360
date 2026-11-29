@@ -90,7 +90,7 @@ bool action_button(const char* label, const ImVec2& pos, const ImVec2& size,
     return pressed;
 }
 
-void draw_sidebar(iptv360::MainMenu& menu, iptv360::MenuAction& active, float height) {
+void draw_sidebar(iptv360::MainMenu& menu, iptv360::MenuAction& active, bool& home_page, float height) {
     ImDrawList* draw = ImGui::GetWindowDrawList();
     draw->AddRectFilled(ImVec2(0, 0), ImVec2(kSidebarWidth, height), g.sidebar);
     draw->AddLine(ImVec2(kSidebarWidth - 1, 0), ImVec2(kSidebarWidth - 1, height), g.line);
@@ -110,7 +110,9 @@ void draw_sidebar(iptv360::MainMenu& menu, iptv360::MenuAction& active, float he
         const bool selected = items[i].action == active;
         if (action_button(labels[i], ImVec2(22, y), ImVec2(184, 48), selected)) {
             active = items[i].action;
+            home_page = false;
         }
+        if (i == 0) ImGui::SetItemDefaultFocus();
     }
 
     const float card_y = height - 83.0f;
@@ -131,7 +133,7 @@ void draw_topbar(float width) {
     draw->AddText(ImVec2(width - 60, 29), g.text, "G");
 }
 
-void draw_home(float width, float height, iptv360::MenuAction& active) {
+void draw_home(float width, float height, iptv360::MenuAction& active, bool& home_page) {
     ImDrawList* draw = ImGui::GetWindowDrawList();
     const float left = kSidebarWidth + 38.0f;
     const float content_width = width - left - 38.0f;
@@ -158,7 +160,7 @@ void draw_home(float width, float height, iptv360::MenuAction& active) {
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(148, 128, 248, 255));
     ImGui::PushStyleColor(ImGuiCol_ButtonActive, IM_COL32(101, 85, 207, 255));
     ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 10.0f);
-    if (ImGui::Button("Explore Live TV  >", ImVec2(166, 39))) active = iptv360::MenuAction::LiveTv;
+    if (ImGui::Button("Explore Live TV  >", ImVec2(166, 39))) { active = iptv360::MenuAction::LiveTv; home_page = false; }
     ImGui::PopStyleVar();
     ImGui::PopStyleColor(3);
 
@@ -186,8 +188,10 @@ void draw_home(float width, float height, iptv360::MenuAction& active) {
         ImGui::PushStyleColor(ImGuiCol_Button, IM_COL32(0, 0, 0, 0));
         ImGui::PushStyleColor(ImGuiCol_ButtonHovered, IM_COL32(255, 255, 255, 12));
         ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 16.0f);
-        if (ImGui::Button(i == 0 ? "##live" : i == 1 ? "##videos" : "##sources", ImVec2(card_w, 132)))
+        if (ImGui::Button(i == 0 ? "##live" : i == 1 ? "##videos" : "##sources", ImVec2(card_w, 132))) {
             active = actions[i];
+            home_page = false;
+        }
         ImGui::PopStyleVar();
         ImGui::PopStyleColor(2);
     }
@@ -280,6 +284,7 @@ int main() {
 
     iptv360::MainMenu menu;
     iptv360::MenuAction active = iptv360::MenuAction::LiveTv;
+    bool home_page = true;
     bool running = true;
     while (running) {
         INPUT_STATE input = {};
@@ -288,8 +293,10 @@ int main() {
                 running = false;
             } else {
                 ImGui_ImplXsdk_ProcessGamepad(&input.gamepad);
-                if (input.gamepad.buttons & INPUT_GAMEPAD_B)
+                if (input.gamepad.buttons & INPUT_GAMEPAD_B) {
                     active = iptv360::MenuAction::LiveTv;
+                    home_page = true;
+                }
             }
         }
 
@@ -304,10 +311,10 @@ int main() {
         draw->AddRectFilledMultiColor(ImVec2(0, 0), ImVec2(static_cast<float>(width), static_cast<float>(height)),
                                       g.background, IM_COL32(13, 22, 39, 255),
                                       IM_COL32(10, 20, 34, 255), g.background);
-        draw_sidebar(menu, active, static_cast<float>(height));
+        draw_sidebar(menu, active, home_page, static_cast<float>(height));
         draw_topbar(static_cast<float>(width));
-        if (active == iptv360::MenuAction::LiveTv)
-            draw_home(static_cast<float>(width), static_cast<float>(height), active);
+        if (home_page)
+            draw_home(static_cast<float>(width), static_cast<float>(height), active, home_page);
         else
             draw_placeholder(static_cast<float>(width), static_cast<float>(height), active);
         ImGui::End();
