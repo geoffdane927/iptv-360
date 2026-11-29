@@ -802,13 +802,15 @@ void draw_settings(float width, float height) {
     }
     ImGui::SameLine();
     ImGui::TextColored(ImVec4(0.60f, 0.66f, 0.76f, 1.0f), "Choose a complete preset");
+    // Snapshot the selected preset's surfaces before the custom color widgets
+    // modify their arrays, so switching from Ocean/Light/etc. preserves them.
+    capture_theme_surfaces();
 
     ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 112.0f));
     ImGui::TextColored(ImVec4(0.58f, 0.66f, 0.82f, 1.0f), "CUSTOM ACCENT COLOR");
     ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 139.0f));
     if (ImGui::ColorEdit3("Accent", g_custom_accent,
                           ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_PickerHueWheel)) {
-        capture_theme_surfaces();
         g_theme.preset = iptv360::ThemePreset::Custom;
         g_theme.accent_r = static_cast<std::uint8_t>(g_custom_accent[0] * 255.0f);
         g_theme.accent_g = static_cast<std::uint8_t>(g_custom_accent[1] * 255.0f);
