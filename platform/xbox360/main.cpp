@@ -868,6 +868,10 @@ void draw_settings(float width, float height) {
     if (ImGui::Combo("##theme_preset", &selected, presets, IM_ARRAYSIZE(presets))) {
         g_theme.preset = static_cast<iptv360::ThemePreset>(selected);
         apply_palette();
+        const ImVec4 accent = ImGui::ColorConvertU32ToFloat4(g.purple);
+        g_custom_accent[0] = accent.x;
+        g_custom_accent[1] = accent.y;
+        g_custom_accent[2] = accent.z;
     }
     ImGui::SameLine();
     ImGui::TextColored(ImVec4(0.60f, 0.66f, 0.76f, 1.0f), "Choose a complete preset");
