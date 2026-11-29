@@ -49,3 +49,11 @@ target_link_libraries(iptv360_xbox360 PRIVATE iptv360_core iptv360_imgui)
 target_compile_features(iptv360_xbox360 PRIVATE cxx_std_17)
 target_compile_options(iptv360_xbox360 PRIVATE -Wall -Wextra)
 xsdk_add_xex(iptv360_xbox360 TITLE_ID 0x49503630 NAME "IPTV-360")
+# Roboto is bundled by the pinned ImGui source. Keep it beside the XEX: the
+# console loads it through game:\\Roboto-Medium.ttf for smooth scalable text.
+add_custom_command(TARGET iptv360_xbox360 POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${IMGUI_DIR}/misc/fonts/Roboto-Medium.ttf"
+        "$<TARGET_FILE_DIR:iptv360_xbox360>/Roboto-Medium.ttf"
+    VERBATIM
+)
