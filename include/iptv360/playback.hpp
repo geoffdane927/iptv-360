@@ -3,6 +3,8 @@
 #include <cstdint>
 #include <string>
 
+#include "iptv360/video_quality.hpp"
+
 namespace iptv360 {
 
 enum class PlaybackState {
@@ -38,6 +40,10 @@ struct BackendStatus {
     std::uint64_t position_ms = 0;
     std::uint64_t duration_ms = 0;
     bool seekable = false;
+    std::uint64_t throughput_bps = 0;
+    float decode_fps = 0.0f;
+    float buffer_seconds = 0.0f;
+    float dropped_frame_ratio = 0.0f;
 };
 
 // Platform implementations own the actual demuxer/decoder and audio/video output.
@@ -51,6 +57,9 @@ public:
     virtual void stop() = 0;
     virtual bool seek(std::uint64_t position_ms) = 0;
     virtual BackendStatus poll() = 0;
+    // Return true only if the backend can switch to a compatible rendition at
+    // or below this height. A false return leaves the stream unchanged.
+    virtual bool set_max_resolution(VideoResolution) { return false; }
 };
 
 class PlaybackEngine {
@@ -62,6 +71,8 @@ public:
     void pause();
     void stop();
     bool seek(std::uint64_t position_ms);
+    void configure_quality(VideoQualitySettings settings);
+    const VideoQualityDecision& quality_decision() const { return quality_decision_; }
     const PlaybackInfo& update();
 
     const PlaybackInfo& info() const { return info_; }
@@ -70,6 +81,8 @@ private:
     static MediaKind detect_kind(const std::string& url);
     PlaybackBackend& backend_;
     PlaybackInfo info_;
+    AdaptiveQualityController quality_controller_;
+    VideoQualityDecision quality_decision_;
 };
 
 } // namespace iptv360
