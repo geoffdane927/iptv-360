@@ -5,6 +5,7 @@ option(IPTV360_BUILD_TESTS "Build portable core tests" ON)
 
 add_library(iptv360_core
     src/m3u.cpp
+    src/server_profiles.cpp
 )
 target_include_directories(iptv360_core PUBLIC include)
 target_compile_features(iptv360_core PUBLIC cxx_std_17)
