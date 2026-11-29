@@ -178,7 +178,8 @@ void toggle_channel_favorite(const iptv360::Channel& channel) {
 std::vector<iptv360::Channel> g_channels;
 iptv360::EpgDocument g_epg;
 int g_selected_channel = -1;
-char g_channel_search[128] = {};\nint g_group_filter = 0;
+char g_channel_search[128] = {};
+int g_group_filter = 0;
 std::string g_channel_status = "Choose a source, then refresh its playlist.";
 const char* kActiveProfileFile = "game:\\iptv360-active.txt";
 
@@ -518,7 +519,8 @@ void draw_live_tv(float width, float height) {
     int visible = 0;
     for (std::size_t i = 0; i < g_channels.size(); ++i) {
         const auto& channel = g_channels[i];
-        if (g_channel_search[0] && channel.name.find(g_channel_search) == std::string::npos) continue;\n        if (g_group_filter > 0 && channel.group_title != groups[static_cast<std::size_t>(g_group_filter)]) continue;
+        if (g_channel_search[0] && channel.name.find(g_channel_search) == std::string::npos) continue;
+        if (g_group_filter > 0 && channel.group_title != groups[static_cast<std::size_t>(g_group_filter)]) continue;
         const std::string label = channel.name + (channel.group_title.empty() ? "" : "  [" + channel.group_title + "]");
         ImGui::PushID(static_cast<int>(i));
         if (ImGui::Selectable(label.c_str(), g_selected_channel == static_cast<int>(i),
@@ -828,7 +830,8 @@ void apply_style() {
     style.GrabRounding = g_theme.corner_rounding;
     style.WindowBorderSize = 0.0f;
     style.FrameBorderSize = 0.0f;
-    style.ScaleAllSizes(g_theme.interface_scale);\n    style.Colors[ImGuiCol_Text] = g.text;
+    style.ScaleAllSizes(g_theme.interface_scale);
+    style.Colors[ImGuiCol_Text] = g.text;
     style.Colors[ImGuiCol_WindowBg] = g.background;
     style.Colors[ImGuiCol_Border] = g.line;
     style.Colors[ImGuiCol_NavHighlight] = g.purple;
