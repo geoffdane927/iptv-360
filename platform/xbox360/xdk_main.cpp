@@ -158,27 +158,27 @@ static BOOL InitializeVideo()
         NULL, NULL, "main", "vs_2_0", 0, &code, &errors, NULL);
     if (FAILED(hr) || !code)
     {
-        if (errors) errors->lpVtbl->Release(errors);
+        if (errors) errors->Release();
         return FALSE;
     }
     g_vertexShader = D3DDevice_CreateVertexShader(
-        (const DWORD*)code->lpVtbl->GetBufferPointer(code));
-    code->lpVtbl->Release(code);
+        (const DWORD*)code->GetBufferPointer());
+    code->Release();
     code = NULL;
-    if (errors) { errors->lpVtbl->Release(errors); errors = NULL; }
+    if (errors) { errors->Release(); errors = NULL; }
     if (!g_vertexShader) return FALSE;
 
     hr = D3DXCompileShader(pixelSource, (UINT)strlen(pixelSource),
         NULL, NULL, "main", "ps_2_0", 0, &code, &errors, NULL);
     if (FAILED(hr) || !code)
     {
-        if (errors) errors->lpVtbl->Release(errors);
+        if (errors) errors->Release();
         return FALSE;
     }
     g_pixelShader = D3DDevice_CreatePixelShader(
-        (const DWORD*)code->lpVtbl->GetBufferPointer(code));
-    code->lpVtbl->Release(code);
-    if (errors) errors->lpVtbl->Release(errors);
+        (const DWORD*)code->GetBufferPointer());
+    code->Release();
+    if (errors) errors->Release();
     if (!g_pixelShader) return FALSE;
 
     D3DDevice_SetVertexDeclaration(g_device, g_vertexDecl);
