@@ -892,7 +892,6 @@ void draw_settings(float width, float height) {
 
     ImGui::SetCursorPos(ImVec2(left + 28.0f, top + 180.0f));
     if (ImGui::ColorEdit3("Background", g_custom_background, ImGuiColorEditFlags_NoInputs)) {
-        capture_theme_surfaces();
         g_theme.preset = iptv360::ThemePreset::Custom;
         g_theme.background_r = static_cast<std::uint8_t>(g_custom_background[0] * 255.0f);
         g_theme.background_g = static_cast<std::uint8_t>(g_custom_background[1] * 255.0f);
@@ -901,7 +900,6 @@ void draw_settings(float width, float height) {
     }
     ImGui::SameLine(270.0f);
     if (ImGui::ColorEdit3("Sidebar", g_custom_sidebar, ImGuiColorEditFlags_NoInputs)) {
-        capture_theme_surfaces();
         g_theme.preset = iptv360::ThemePreset::Custom;
         g_theme.sidebar_r = static_cast<std::uint8_t>(g_custom_sidebar[0] * 255.0f);
         g_theme.sidebar_g = static_cast<std::uint8_t>(g_custom_sidebar[1] * 255.0f);
@@ -910,7 +908,6 @@ void draw_settings(float width, float height) {
     }
     ImGui::SameLine(500.0f);
     if (ImGui::ColorEdit3("Panels", g_custom_panel, ImGuiColorEditFlags_NoInputs)) {
-        capture_theme_surfaces();
         g_theme.preset = iptv360::ThemePreset::Custom;
         g_theme.panel_r = static_cast<std::uint8_t>(g_custom_panel[0] * 255.0f);
         g_theme.panel_g = static_cast<std::uint8_t>(g_custom_panel[1] * 255.0f);
